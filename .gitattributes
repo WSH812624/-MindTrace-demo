@@ -1,0 +1,2 @@
+# The runtime integrity manifest verifies byte-exact files on every platform.
+* -text

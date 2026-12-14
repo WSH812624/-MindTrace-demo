@@ -1,0 +1,427 @@
+{
+  "sourcePage": "https://brainder.org/research/brain-for-blender/",
+  "author": "Anderson Winkler",
+  "license": "CC BY-SA 3.0",
+  "licenseURL": "https://creativecommons.org/licenses/by-sa/3.0/",
+  "methodScope": "Same original brain shell and accompanying DK/subcortical meshes. Anatomical anchors only, not measured activity or exact functional centers.",
+  "shellMatch": {
+    "lh": {
+      "downloadVertices": 144490,
+      "originalVertices": 144490,
+      "faces": 288976,
+      "sameVertexCount": true,
+      "maxCoordinateDifference": 0.0,
+      "identicalFaces": true,
+      "normalizedTextHashMatch": true,
+      "downloadSha256": "e48056ddf5087eb9a7fe9a75d6c6775ffb853e0a2f4115e31aff5c39467e6ecf",
+      "originalSha256": "84a5bc9f6232f4b813b20a916f6fe54aff1041ccf22232a513a562d7c677a26f"
+    },
+    "rh": {
+      "downloadVertices": 145071,
+      "originalVertices": 145071,
+      "faces": 290138,
+      "sameVertexCount": true,
+      "maxCoordinateDifference": 0.0,
+      "identicalFaces": true,
+      "normalizedTextHashMatch": true,
+      "downloadSha256": "f6de3057c426f613fa012729e3c193465ca5b332cd45aadbe22288d51dff69d5",
+      "originalSha256": "6c22d548bf9264d0e4e723ddcf32c3d7db3da9cff787ff9327b8fc9f1ee6eeb7"
+    }
+  },
+  "archives": [
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/brainder/software/brain4blender/smallfiles/pial_DK_obj.tar.bz2",
+      "sha256": "fb2d99d1d18fd8f1c03c9b67fa9311363a784f7ba61055630dc7927e4704b00b"
+    },
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/brainder/software/brain4blender/smallfiles/pial_Full_obj.tar.bz2",
+      "sha256": "b405015b9039bc0b0effb8947423b6c4ea9513406459fefd85e8f8b7c330ada2"
+    },
+    {
+      "url": "https://s3.us-east-2.amazonaws.com/brainder/software/brain4blender/smallfiles/subcortical_obj.tar.bz2",
+      "sha256": "a489f40e11b1acfa4be8668d6cf4274c43934f5b4080ad8c2b2d80baf2aab2b2"
+    }
+  ],
+  "nodes": [
+    {
+      "id": "hippocampus",
+      "oldPosition": [
+        -26.05,
+        -26.47,
+        -21.67
+      ],
+      "newPosition": [
+        -26.662335,
+        -25.321477,
+        -22.889768
+      ],
+      "distanceFromOldAnchor": 1.7837863046790376,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.004604150608034585,
+      "verification": {
+        "closedSurfaceAllEdgesHaveTwoFaces": true,
+        "insideByThreeRays": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "amygdala",
+      "oldPosition": [
+        -25.65,
+        -10.4,
+        -29.25
+      ],
+      "newPosition": [
+        -25.85493,
+        -9.995253,
+        -29.318533
+      ],
+      "distanceFromOldAnchor": 0.4588171541535152,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.0064001838498517006,
+      "verification": {
+        "closedSurfaceAllEdgesHaveTwoFaces": true,
+        "insideByThreeRays": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "insula",
+      "oldPosition": [
+        -37.19,
+        -2.27,
+        -12.17
+      ],
+      "newPosition": [
+        -38.772007,
+        0.976626,
+        -9.142155
+      ],
+      "distanceFromOldAnchor": 4.7128729959495,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.004913137539390096,
+      "verification": {
+        "vertexIndexInROI": 1835,
+        "vertexIndexInFullShell": 94134,
+        "exactSharedVertexCount": 3404,
+        "additionalROIVertices": 1292,
+        "exactSharedFaceCount": 6552,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "acc",
+      "oldPosition": [
+        4.63,
+        30.18,
+        -18.67
+      ],
+      "newPosition": [
+        4.049571,
+        30.134903,
+        -18.537752
+      ],
+      "distanceFromOldAnchor": 0.597010131366294,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.00396355365563798,
+      "verification": {
+        "vertexIndexInROI": 372,
+        "vertexIndexInFullShell": 121428,
+        "exactSharedVertexCount": 896,
+        "additionalROIVertices": 687,
+        "exactSharedFaceCount": 1657,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "vmPFC",
+      "oldPosition": [
+        -9.42,
+        25.25,
+        -31.18
+      ],
+      "newPosition": [
+        -7.194051,
+        26.529282,
+        -29.039501
+      ],
+      "distanceFromOldAnchor": 3.3426258173965553,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.003424500769550185,
+      "verification": {
+        "vertexIndexInROI": 1223,
+        "vertexIndexInFullShell": 119593,
+        "exactSharedVertexCount": 2935,
+        "additionalROIVertices": 1484,
+        "exactSharedFaceCount": 5592,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "dlPFC",
+      "oldPosition": [
+        11.89,
+        35.23,
+        13.38
+      ],
+      "newPosition": [
+        9.410818,
+        32.172215,
+        8.627924
+      ],
+      "distanceFromOldAnchor": 6.170787535244183,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.005098493054579949,
+      "verification": {
+        "vertexIndexInROI": 5155,
+        "vertexIndexInFullShell": 123713,
+        "exactSharedVertexCount": 11345,
+        "additionalROIVertices": 2166,
+        "exactSharedFaceCount": 22250,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "broca",
+      "oldPosition": [
+        -44.42,
+        20.94,
+        -1.84
+      ],
+      "newPosition": [
+        -46.531948,
+        23.926512,
+        -3.329226
+      ],
+      "distanceFromOldAnchor": 3.9493508782993665,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.004715024291716604,
+      "verification": {
+        "vertexIndexInROI": 1548,
+        "vertexIndexInFullShell": 116545,
+        "exactSharedVertexCount": 2438,
+        "additionalROIVertices": 1073,
+        "exactSharedFaceCount": 4662,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "wernicke",
+      "oldPosition": [
+        50.4,
+        -10.33,
+        -18.8
+      ],
+      "newPosition": [
+        48.610977,
+        -8.354631,
+        -17.503325
+      ],
+      "distanceFromOldAnchor": 2.9637901471452066,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.0022433284541537864,
+      "verification": {
+        "vertexIndexInROI": 2537,
+        "vertexIndexInFullShell": 79187,
+        "exactSharedVertexCount": 5318,
+        "additionalROIVertices": 1710,
+        "exactSharedFaceCount": 10295,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "precuneus",
+      "oldPosition": [
+        -8.11,
+        -49.85,
+        24.55
+      ],
+      "newPosition": [
+        -8.117119,
+        -51.247662,
+        22.87232
+      ],
+      "distanceFromOldAnchor": 2.183602511631867,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.005243526806926688,
+      "verification": {
+        "vertexIndexInROI": 2870,
+        "vertexIndexInFullShell": 33648,
+        "exactSharedVertexCount": 5806,
+        "additionalROIVertices": 1625,
+        "exactSharedFaceCount": 11291,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "somatosensory",
+      "oldPosition": [
+        40.19,
+        -10.46,
+        25.41
+      ],
+      "newPosition": [
+        41.538662,
+        -12.404399,
+        26.302494
+      ],
+      "distanceFromOldAnchor": 2.5290555947786135,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.002156154877932729,
+      "verification": {
+        "vertexIndexInROI": 3214,
+        "vertexIndexInFullShell": 78737,
+        "exactSharedVertexCount": 6877,
+        "additionalROIVertices": 1927,
+        "exactSharedFaceCount": 13367,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "motor",
+      "oldPosition": [
+        -38.92,
+        0.01,
+        21.78
+      ],
+      "newPosition": [
+        -37.912636,
+        -0.227551,
+        25.4154
+      ],
+      "distanceFromOldAnchor": 3.7798605617267165,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.0024325743421428564,
+      "verification": {
+        "vertexIndexInROI": 4435,
+        "vertexIndexInFullShell": 94910,
+        "exactSharedVertexCount": 8818,
+        "additionalROIVertices": 2289,
+        "exactSharedFaceCount": 17179,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "visual",
+      "oldPosition": [
+        7.9,
+        -74.04,
+        1.64
+      ],
+      "newPosition": [
+        6.840479,
+        -75.423141,
+        4.010596
+      ],
+      "distanceFromOldAnchor": 2.942004277790565,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.006799297418047141,
+      "verification": {
+        "vertexIndexInROI": 1095,
+        "vertexIndexInFullShell": 8641,
+        "exactSharedVertexCount": 1852,
+        "additionalROIVertices": 1098,
+        "exactSharedFaceCount": 3482,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "parietal",
+      "oldPosition": [
+        -35.68,
+        -60.67,
+        21.37
+      ],
+      "newPosition": [
+        -34.736122,
+        -63.104691,
+        20.256153
+      ],
+      "distanceFromOldAnchor": 2.8388872967720995,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.0056076137858753665,
+      "verification": {
+        "vertexIndexInROI": 3430,
+        "vertexIndexInFullShell": 23054,
+        "exactSharedVertexCount": 7761,
+        "additionalROIVertices": 1720,
+        "exactSharedFaceCount": 15173,
+        "representativeOnIdenticalSharedFace": true,
+        "allROIVerticesOnMatchingShell": false
+      }
+    },
+    {
+      "id": "putamen",
+      "oldPosition": [
+        -27.37,
+        -2.29,
+        -14.28
+      ],
+      "newPosition": [
+        -27.538251,
+        -1.247338,
+        -14.070393
+      ],
+      "distanceFromOldAnchor": 1.0767482637918735,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.004897086615905346,
+      "verification": {
+        "closedSurfaceAllEdgesHaveTwoFaces": true,
+        "insideByThreeRays": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "accumbens",
+      "oldPosition": [
+        -9.97,
+        6.46,
+        -19.93
+      ],
+      "newPosition": [
+        -10.001972,
+        6.346035,
+        -20.214133
+      ],
+      "distanceFromOldAnchor": 0.3078018562406031,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.006203289019517065,
+      "verification": {
+        "closedSurfaceAllEdgesHaveTwoFaces": true,
+        "insideByThreeRays": [
+          true,
+          true,
+          true
+        ]
+      }
+    },
+    {
+      "id": "thalamus",
+      "oldPosition": [
+        -14.51,
+        -18.34,
+        -6.0
+      ],
+      "newPosition": [
+        -14.140724,
+        -17.740424,
+        -5.998679
+      ],
+      "distanceFromOldAnchor": 0.7041719273539244,
+      "oldAnchorDistanceFromROIVertexCentroid": 0.004964018505958935,
+      "verification": {
+        "closedSurfaceAllEdgesHaveTwoFaces": true,
+        "insideByThreeRays": [
+          true,
+          true,
+          true
+        ]
+      }
+    }
+  ],
+  "coordinateSpace": "Inherited source mesh coordinates, source describes FreeSurfer 5.2 reconstruction; use identical original display transform; no MNI or fsaverage mixing"
+}

@@ -1,0 +1,137 @@
+{
+  "meta": {
+    "name": "用户状态 · 推断表达",
+    "mode": "inferred",
+    "version": "1.0",
+    "coordinateSpace": "FreeSurfer surface RAS (mm)",
+    "disclaimer": "推断表达 · 非脑测量",
+    "note": "本页渲染的是从对话文本推断出的心理状态，映射到大尺度网络上做表达。它不是脑活动读数：本项目不含任何脑电或脑成像采集。节点位置取自真实解剖网格质心，仅作为叙事坐标。",
+    "evidence": "L1 效度检验见 l1/report.md（预注册：r>=0.30 且置换检验 p<0.025）"
+  },
+  "nodes": [
+    {
+      "id": "valence",
+      "label": "效 价",
+      "group": "dimension",
+      "color": "#00FF88",
+      "position": [-9.42, 25.25, -31.18],
+      "anchor": { "mesh": "lh.pial.DK.medialorbitofrontal.obj", "basis": "内侧眶额（价值表征）" }
+    },
+    {
+      "id": "arousal",
+      "label": "唤 醒",
+      "group": "dimension",
+      "color": "#FFB300",
+      "position": [-1.43, -36.73, -35.07],
+      "anchor": { "mesh": "Brain-Stem.obj", "basis": "脑干（觉醒与唤醒）" }
+    },
+    {
+      "id": "load",
+      "label": "认知负荷",
+      "group": "dimension",
+      "color": "#FF4D6D",
+      "position": [-9.67, 30.31, 16.77],
+      "anchor": { "mesh": "lh.pial.DK.superiorfrontal.obj", "basis": "背外侧前额叶（工作记忆负荷）" }
+    },
+    {
+      "id": "engagement",
+      "label": "投 入",
+      "group": "dimension",
+      "color": "#00D4FF",
+      "position": [4.63, 30.18, -18.67],
+      "anchor": { "mesh": "rh.pial.DK.rostralanteriorcingulate.obj", "basis": "前扣带前部（投入与冲突监控）" }
+    },
+    {
+      "id": "certainty",
+      "label": "确定度",
+      "group": "dimension",
+      "color": "#9D4EDD",
+      "position": [-8.11, -49.85, 24.55],
+      "anchor": { "mesh": "lh.pial.DK.precuneus.obj", "basis": "楔前叶（确定感与自我参照）" }
+    },
+    {
+      "id": "language",
+      "label": "语言网络",
+      "group": "network",
+      "color": "#4DA3FF",
+      "position": [-52.56, -15.30, -14.65],
+      "anchor": { "mesh": "lh.pial.DK.superiortemporal.obj", "basis": "颞上回（语言网络）" }
+    },
+    {
+      "id": "mentalizing",
+      "label": "心智化网络",
+      "group": "network",
+      "color": "#FF8800",
+      "position": [38.36, -52.31, 21.30],
+      "anchor": { "mesh": "rh.pial.DK.inferiorparietal.obj", "basis": "右顶下小叶 TPJ（心智化网络）" }
+    },
+    {
+      "id": "salience",
+      "label": "显著性网络",
+      "group": "network",
+      "color": "#FF2200",
+      "position": [-37.19, -2.27, -12.17],
+      "anchor": { "mesh": "lh.pial.DK.insula.obj", "basis": "岛叶（显著性网络）" }
+    }
+  ],
+
+  "edges": [
+    { "from": "load", "to": "language", "weight": 0.6 },
+    { "from": "load", "to": "salience", "weight": 0.45 },
+    { "from": "engagement", "to": "salience", "weight": 0.6 },
+    { "from": "engagement", "to": "language", "weight": 0.35 },
+    { "from": "arousal", "to": "salience", "weight": 0.55 },
+    { "from": "valence", "to": "mentalizing", "weight": 0.5 },
+    { "from": "valence", "to": "salience", "weight": 0.3 },
+    { "from": "certainty", "to": "mentalizing", "weight": 0.45 },
+    { "from": "certainty", "to": "valence", "weight": 0.3 },
+    { "from": "arousal", "to": "load", "weight": 0.3 },
+    { "from": "mentalizing", "to": "language", "weight": 0.3 },
+    { "from": "salience", "to": "load", "weight": 0.25 }
+  ],
+
+  "stateMap": [
+    { "node": "valence", "from": "valence01", "scale": 1.0, "offset": 0.0, "why": "效价 -1..1 先线性映射到 0..1" },
+    { "node": "arousal", "from": "arousal", "scale": 1.0, "offset": 0.0, "why": "唤醒本身即 0..1" },
+    { "node": "load", "from": "load", "scale": 1.0, "offset": 0.0, "why": "认知负荷本身即 0..1" },
+    { "node": "engagement", "from": "engagement", "scale": 1.0, "offset": 0.0, "why": "投入本身即 0..1" },
+    { "node": "certainty", "from": "uncertainty", "scale": -1.0, "offset": 1.0, "why": "推断输出是不确定度，确定度取其反向" },
+
+    { "node": "language", "from": "load", "scale": 0.55, "offset": 0.0, "why": "语言网络：高负荷+高投入时加工需求上升（设计假设，非测量）" },
+    { "node": "language", "from": "engagement", "scale": 0.25, "offset": 0.0, "why": "同上" },
+    { "node": "language", "from": "valence01", "scale": 0.10, "offset": 0.0, "why": "同上" },
+
+    { "node": "mentalizing", "from": "valence01", "scale": 0.35, "offset": 0.0, "why": "心智化网络：涉及评价与推断对方意图（设计假设）" },
+    { "node": "mentalizing", "from": "certainty", "scale": 0.30, "offset": 0.0, "why": "同上" },
+    { "node": "mentalizing", "from": "engagement", "scale": 0.20, "offset": 0.0, "why": "同上" },
+
+    { "node": "salience", "from": "arousal", "scale": 0.40, "offset": 0.0, "why": "显著性网络：情绪唤醒驱动的抓取（设计假设）" },
+    { "node": "salience", "from": "load", "scale": 0.25, "offset": 0.0, "why": "同上" },
+    { "node": "salience", "from": "engagement", "scale": 0.25, "offset": 0.0, "why": "同上" }
+  ],
+
+  "presets": {
+    "挫败": {
+      "label": "挫败",
+      "desc": "效价低 + 负荷与显著性高：一次被误解之后的对话",
+      "steps": [["valence", 0.05, 0], ["load", 0.85, 150], ["salience", 0.9, 300], ["mentalizing", 0.4, 450]]
+    },
+    "流畅": {
+      "label": "流畅",
+      "desc": "确定度高 + 投入高 + 负荷中等：一次顺利推进",
+      "steps": [["certainty", 0.85, 0], ["engagement", 0.9, 150], ["valence", 0.8, 300], ["language", 0.5, 450]]
+    },
+    "高负荷": {
+      "label": "高负荷",
+      "desc": "信息密度过大：术语密集、需要反复澄清",
+      "steps": [["load", 1.0, 0], ["arousal", 0.6, 200], ["language", 0.7, 400], ["salience", 0.5, 600]]
+    }
+  },
+
+  "simulation": {
+    "decay": 0.955,
+    "spread": 0.045,
+    "threshold": 0.02,
+    "edgePulseSpeed": 0.9
+  }
+}

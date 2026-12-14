@@ -1,0 +1,461 @@
+{
+  "meta": {
+    "name": "我的神经系统",
+    "version": "0.1",
+    "coordinateSpace": "FreeSurfer surface RAS (mm)",
+    "generatedBy": "mine/tools/extract_anchors.py",
+    "note": "节点位置直接取自真实解剖网格质心；改这个文件就能改整张神经网。"
+  },
+  "nodes": [
+    {
+      "id": "perception",
+      "label": "感 知",
+      "group": "input",
+      "color": "#00D4FF",
+      "position": [
+        -42.52,
+        -14.45,
+        24.87
+      ],
+      "anchor": {
+        "mesh": "lh.pial.DK.postcentral.obj",
+        "dir": "pial_DK_obj",
+        "basis": "中央后回 L（初级躯体感觉皮层）",
+        "vertices": 8633,
+        "bbox": [
+          -67.65,
+          -31.92,
+          -15.1,
+          -5.04,
+          7.33,
+          60.28
+        ]
+      }
+    },
+    {
+      "id": "memory",
+      "label": "记 忆",
+      "group": "memory",
+      "color": "#9D4EDD",
+      "position": [
+        -26.05,
+        -26.47,
+        -21.67
+      ],
+      "anchor": {
+        "mesh": "Left-Hippocampus.obj",
+        "dir": "subcortical_obj",
+        "basis": "左侧海马（情景记忆编码）",
+        "vertices": 3452,
+        "bbox": [
+          -38.7,
+          -43.0,
+          -37.66,
+          -12.58,
+          -11.72,
+          -5.42
+        ]
+      }
+    },
+    {
+      "id": "reason",
+      "label": "推 理",
+      "group": "core",
+      "color": "#00FF88",
+      "position": [
+        -9.67,
+        30.31,
+        16.77
+      ],
+      "anchor": {
+        "mesh": "lh.pial.DK.superiorfrontal.obj",
+        "dir": "pial_DK_obj",
+        "basis": "左背外侧前额叶（工作记忆与推理）",
+        "vertices": 14388,
+        "bbox": [
+          -27.74,
+          -10.34,
+          -28.31,
+          2.08,
+          69.48,
+          53.77
+        ]
+      }
+    },
+    {
+      "id": "tools",
+      "label": "工 具",
+      "group": "action",
+      "color": "#FFB300",
+      "position": [
+        38.36,
+        -52.31,
+        21.3
+      ],
+      "anchor": {
+        "mesh": "rh.pial.DK.inferiorparietal.obj",
+        "dir": "pial_DK_obj",
+        "basis": "右顶下小叶（工具使用与身体图式）",
+        "vertices": 11477,
+        "bbox": [
+          18.3,
+          -80.43,
+          -2.27,
+          59.6,
+          -28.57,
+          47.64
+        ]
+      }
+    },
+    {
+      "id": "reflect",
+      "label": "反 思",
+      "group": "meta",
+      "color": "#FF4D6D",
+      "position": [
+        4.63,
+        30.18,
+        -18.67
+      ],
+      "anchor": {
+        "mesh": "rh.pial.DK.rostralanteriorcingulate.obj",
+        "dir": "pial_DK_obj",
+        "basis": "右前扣带前部（冲突监控与自我参照）",
+        "vertices": 1583,
+        "bbox": [
+          -2.06,
+          3.69,
+          -27.63,
+          14.27,
+          46.26,
+          -6.09
+        ]
+      }
+    },
+    {
+      "id": "output",
+      "label": "输 出",
+      "group": "action",
+      "color": "#FF8800",
+      "position": [
+        -38.92,
+        0.01,
+        21.78
+      ],
+      "anchor": {
+        "mesh": "lh.pial.DK.precentral.obj",
+        "dir": "pial_DK_obj",
+        "basis": "左中央前回（初级运动皮层）",
+        "vertices": 11107,
+        "bbox": [
+          -64.98,
+          -28.08,
+          -22.09,
+          -1.6,
+          20.89,
+          59.29
+        ]
+      }
+    },
+    {
+      "id": "language",
+      "label": "语 言",
+      "group": "input",
+      "color": "#4DA3FF",
+      "position": [
+        48.45,
+        17.33,
+        -7.57
+      ],
+      "anchor": {
+        "mesh": "rh.pial.DK.parsopercularis.obj",
+        "dir": "pial_DK_obj",
+        "basis": "右岛盖部（语言韵律与产出）",
+        "vertices": 3175,
+        "bbox": [
+          30.61,
+          7.81,
+          -24.25,
+          64.46,
+          31.01,
+          8.26
+        ]
+      }
+    },
+    {
+      "id": "self",
+      "label": "自 我",
+      "group": "hub",
+      "color": "#FFFFFF",
+      "position": [
+        -14.51,
+        -18.34,
+        -6.0
+      ],
+      "anchor": {
+        "mesh": "Left-Thalamus-Proper.obj",
+        "dir": "subcortical_obj",
+        "basis": "左侧丘脑（皮层下中枢hub）",
+        "vertices": 3732,
+        "bbox": [
+          -27.83,
+          -36.14,
+          -16.01,
+          -1.87,
+          -0.03,
+          6.19
+        ]
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "perception",
+      "to": "memory",
+      "weight": 0.9
+    },
+    {
+      "from": "perception",
+      "to": "reason",
+      "weight": 0.8
+    },
+    {
+      "from": "perception",
+      "to": "language",
+      "weight": 0.7
+    },
+    {
+      "from": "language",
+      "to": "reason",
+      "weight": 0.75
+    },
+    {
+      "from": "memory",
+      "to": "reason",
+      "weight": 0.85
+    },
+    {
+      "from": "memory",
+      "to": "reflect",
+      "weight": 0.45
+    },
+    {
+      "from": "reason",
+      "to": "tools",
+      "weight": 0.8
+    },
+    {
+      "from": "tools",
+      "to": "reason",
+      "weight": 0.6
+    },
+    {
+      "from": "reason",
+      "to": "reflect",
+      "weight": 0.7
+    },
+    {
+      "from": "reflect",
+      "to": "reason",
+      "weight": 0.5
+    },
+    {
+      "from": "reason",
+      "to": "output",
+      "weight": 0.9
+    },
+    {
+      "from": "output",
+      "to": "perception",
+      "weight": 0.3
+    },
+    {
+      "from": "self",
+      "to": "reason",
+      "weight": 0.35
+    },
+    {
+      "from": "self",
+      "to": "memory",
+      "weight": 0.3
+    },
+    {
+      "from": "self",
+      "to": "perception",
+      "weight": 0.3
+    },
+    {
+      "from": "self",
+      "to": "reflect",
+      "weight": 0.3
+    },
+    {
+      "from": "self",
+      "to": "output",
+      "weight": 0.25
+    }
+  ],
+  "presets": {
+    "对话一轮": {
+      "label": "对话一轮",
+      "desc": "感知 → 记忆 → 推理 → 输出：一次完整的应答",
+      "steps": [
+        [
+          "perception",
+          0.9,
+          0
+        ],
+        [
+          "memory",
+          0.8,
+          260
+        ],
+        [
+          "reason",
+          1.0,
+          620
+        ],
+        [
+          "language",
+          0.8,
+          900
+        ],
+        [
+          "output",
+          0.95,
+          1150
+        ]
+      ]
+    },
+    "记忆检索": {
+      "label": "记忆检索",
+      "desc": "知觉线索触发海马回放，再回到推理做裁决",
+      "steps": [
+        [
+          "perception",
+          0.7,
+          0
+        ],
+        [
+          "memory",
+          1.0,
+          300
+        ],
+        [
+          "reflect",
+          0.8,
+          700
+        ],
+        [
+          "reason",
+          0.9,
+          1000
+        ]
+      ]
+    },
+    "工具调用": {
+      "label": "工具调用",
+      "desc": "推理决定调工具，结果回灌推理再输出",
+      "steps": [
+        [
+          "reason",
+          0.9,
+          0
+        ],
+        [
+          "tools",
+          1.0,
+          350
+        ],
+        [
+          "reason",
+          0.85,
+          800
+        ],
+        [
+          "output",
+          0.9,
+          1150
+        ]
+      ]
+    },
+    "反思复盘": {
+      "label": "反思复盘",
+      "desc": "前扣带监控冲突，回头改写记忆",
+      "steps": [
+        [
+          "reason",
+          0.8,
+          0
+        ],
+        [
+          "reflect",
+          1.0,
+          300
+        ],
+        [
+          "memory",
+          0.9,
+          750
+        ],
+        [
+          "reason",
+          0.8,
+          1100
+        ]
+      ]
+    },
+    "全局觉醒": {
+      "label": "全局觉醒",
+      "desc": "丘脑 hub 向全皮层广播，整体点亮",
+      "steps": [
+        [
+          "self",
+          1.0,
+          0
+        ],
+        [
+          "perception",
+          0.7,
+          250
+        ],
+        [
+          "memory",
+          0.7,
+          300
+        ],
+        [
+          "reason",
+          0.7,
+          350
+        ],
+        [
+          "reflect",
+          0.7,
+          400
+        ],
+        [
+          "tools",
+          0.7,
+          450
+        ],
+        [
+          "output",
+          0.7,
+          500
+        ],
+        [
+          "language",
+          0.7,
+          550
+        ]
+      ]
+    }
+  },
+  "simulation": {
+    "decay": 0.965,
+    "spread": 0.055,
+    "threshold": 0.02,
+    "edgePulseSpeed": 0.9
+  }
+}

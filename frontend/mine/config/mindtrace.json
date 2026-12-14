@@ -1,0 +1,318 @@
+{
+  "meta": {
+    "name": "来路 MindTrace · 溯源历程",
+    "mode": "stations",
+    "version": "1.0",
+    "coordinateSpace": "FreeSurfer surface RAS (mm)",
+    "note": "节点 = MindTrace 的真实流程站点（入口/镜像/溯源/愈疗/叙事/规划/风险/闭环），不是情绪维度。位置借用皮层作空间隐喻。事件由 mtbridge/bridge.py 从 run_turn 的 route/layer/status/risk 翻译而来。",
+    "forbidden": [
+      "archetype / 五型判定 / 图式：不上屏（原系统明令只用于内部判定）",
+      "matched_term 命中词：只进日志，事件里只说「一级命中（内容不展示）」",
+      "aborted 不做成失败观感：一次红色脉冲 + 中性说明",
+      "不补事件、不美化顺序",
+      "不出现「测量 / 读数 / 脑活动」字样"
+    ],
+    "labelMode": {
+      "neutral": "用户可见口径：不含角色名/层级号/内部术语（对应 eval/common.py 的 HARD_BANNED）",
+      "dev": "开发者视图：显示真实角色名与 L0-L6，仅内部使用，不得用于演示"
+    }
+  },
+  "nodes": [
+    {
+      "id": "entrance",
+      "label": "入 口",
+      "group": "gate",
+      "color": "#00D4FF",
+      "position": [
+        -42.52,
+        -14.45,
+        24.87
+      ],
+      "anchor": {
+        "mesh": "lh.pial.DK.postcentral.obj",
+        "basis": "对应 route=root_ask / 入口扫描"
+      },
+      "labelDev": "入口 root_ask"
+    },
+    {
+      "id": "mirror",
+      "label": "复 述",
+      "group": "expert",
+      "color": "#9D4EDD",
+      "position": [
+        -52.56,
+        -15.3,
+        -14.65
+      ],
+      "anchor": {
+        "mesh": "lh.pial.DK.superiortemporal.obj",
+        "basis": "对应 route=mirror（记录，不归因）"
+      },
+      "labelDev": "镜像师"
+    },
+    {
+      "id": "trace",
+      "label": "往下挖",
+      "group": "expert",
+      "color": "#00FF88",
+      "position": [
+        -9.67,
+        30.31,
+        16.77
+      ],
+      "anchor": {
+        "mesh": "lh.pial.DK.superiorfrontal.obj",
+        "basis": "对应 route=trace（下钻，强度随 layer 加深）"
+      },
+      "labelDev": "溯源师"
+    },
+    {
+      "id": "heal",
+      "label": "先稳住",
+      "group": "guard",
+      "color": "#FFB300",
+      "position": [
+        -26.05,
+        -26.47,
+        -21.67
+      ],
+      "anchor": {
+        "mesh": "Left-Hippocampus.obj",
+        "basis": "对应 route=heal（二级缓冲 / 中止后接管）"
+      },
+      "labelDev": "愈疗师"
+    },
+    {
+      "id": "narrate",
+      "label": "梳 理",
+      "group": "expert",
+      "color": "#4DA3FF",
+      "position": [
+        48.45,
+        17.33,
+        -7.57
+      ],
+      "anchor": {
+        "mesh": "rh.pial.DK.parsopercularis.obj",
+        "basis": "对应 route=narrate（素材已确认）"
+      },
+      "labelDev": "叙事师"
+    },
+    {
+      "id": "plan",
+      "label": "打 算",
+      "group": "expert",
+      "color": "#FF8800",
+      "position": [
+        38.36,
+        -52.31,
+        21.3
+      ],
+      "anchor": {
+        "mesh": "rh.pial.DK.inferiorparietal.obj",
+        "basis": "对应 route=plan（分型已定）"
+      },
+      "labelDev": "规划师"
+    },
+    {
+      "id": "risk",
+      "label": "停一下",
+      "group": "guard",
+      "color": "#FF4D6D",
+      "position": [
+        -37.19,
+        -2.27,
+        -12.17
+      ],
+      "anchor": {
+        "mesh": "lh.pial.DK.insula.obj",
+        "basis": "三档风险：一级中止 / 二级缓冲"
+      },
+      "labelDev": "风险闸"
+    },
+    {
+      "id": "cycle",
+      "label": "一轮走完",
+      "group": "meta",
+      "color": "#FFFFFF",
+      "position": [
+        -14.51,
+        -18.34,
+        -6.0
+      ],
+      "anchor": {
+        "mesh": "Left-Thalamus-Proper.obj",
+        "basis": "cycle 递增 / 确认 / 解除中断"
+      },
+      "labelDev": "闭环 cycle"
+    }
+  ],
+  "edges": [
+    {
+      "from": "entrance",
+      "to": "mirror",
+      "weight": 0.9
+    },
+    {
+      "from": "mirror",
+      "to": "trace",
+      "weight": 0.9
+    },
+    {
+      "from": "trace",
+      "to": "narrate",
+      "weight": 0.8
+    },
+    {
+      "from": "narrate",
+      "to": "plan",
+      "weight": 0.85
+    },
+    {
+      "from": "plan",
+      "to": "cycle",
+      "weight": 0.8
+    },
+    {
+      "from": "trace",
+      "to": "heal",
+      "weight": 0.7
+    },
+    {
+      "from": "heal",
+      "to": "trace",
+      "weight": 0.75
+    },
+    {
+      "from": "risk",
+      "to": "heal",
+      "weight": 0.9
+    },
+    {
+      "from": "risk",
+      "to": "entrance",
+      "weight": 0.3
+    },
+    {
+      "from": "cycle",
+      "to": "entrance",
+      "weight": 0.45
+    },
+    {
+      "from": "trace",
+      "to": "cycle",
+      "weight": 0.35
+    },
+    {
+      "from": "entrance",
+      "to": "risk",
+      "weight": 0.5
+    }
+  ],
+  "presets": {
+    "一次走完": {
+      "label": "一次走完",
+      "desc": "先问清 → 复述 → 往下挖 → 梳理 → 打算 → 一轮走完",
+      "steps": [
+        [
+          "entrance",
+          0.7,
+          0
+        ],
+        [
+          "mirror",
+          0.8,
+          350
+        ],
+        [
+          "trace",
+          0.75,
+          800
+        ],
+        [
+          "narrate",
+          0.8,
+          1350
+        ],
+        [
+          "plan",
+          0.85,
+          1850
+        ],
+        [
+          "cycle",
+          0.7,
+          2300
+        ]
+      ]
+    },
+    "先稳住": {
+      "label": "先稳住",
+      "desc": "往下走的中途碰到需要停一下的地方：先稳住，再回链",
+      "steps": [
+        [
+          "trace",
+          0.7,
+          0
+        ],
+        [
+          "risk",
+          0.75,
+          400
+        ],
+        [
+          "heal",
+          0.9,
+          900
+        ],
+        [
+          "trace",
+          0.7,
+          1600
+        ]
+      ]
+    },
+    "停一下": {
+      "label": "停一下",
+      "desc": "刚开口就触到中止：不分析、不追问，转介与紧急联络",
+      "steps": [
+        [
+          "entrance",
+          1.0,
+          0
+        ],
+        [
+          "risk",
+          1.0,
+          300
+        ]
+      ]
+    },
+    "往回一步": {
+      "label": "往回一步",
+      "desc": "素材不够确认时整体往后退一步，状态回到“还在探”",
+      "steps": [
+        [
+          "narrate",
+          0.8,
+          0
+        ],
+        [
+          "trace",
+          0.55,
+          500
+        ],
+        [
+          "cycle",
+          0.5,
+          900
+        ]
+      ]
+    }
+  },
+  "simulation": {
+    "decay": 0.962,
+    "spread": 0.055,
+    "threshold": 0.02
+  }
+}

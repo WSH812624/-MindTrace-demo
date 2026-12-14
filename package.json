@@ -1,0 +1,14 @@
+{
+  "name": "mindtrace-50980-portable",
+  "version": "0.0.0",
+  "private": true,
+  "description": "MindTrace 50980 local launcher; no third-party npm packages",
+  "engines": {
+    "node": "24.x"
+  },
+  "scripts": {
+    "start": "node portable/launch.mjs",
+    "preflight": "node portable/launch.mjs --check",
+    "smoke": "node portable/launch.mjs --smoke"
+  }
+}

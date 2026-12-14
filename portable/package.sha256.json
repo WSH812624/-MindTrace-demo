@@ -1,0 +1,902 @@
+{
+  "version": 1,
+  "hash": "SHA-256",
+  "files": {
+    ".dockerignore": {
+      "bytes": 12593,
+      "sha256": "d2e877332bf84bddf36b94382d647d07f455e08695c5807165e79f40c9722ac7"
+    },
+    ".env.example": {
+      "bytes": 359,
+      "sha256": "3d6d7280eed059cdb8951408e607ef8704456dfbb40251257952a6a9f02787fd"
+    },
+    ".gitattributes": {
+      "bytes": 86,
+      "sha256": "a8c9120d30f47fc108384e6e0ae8263d27ba77ef44b2d58c48af530180a47a93"
+    },
+    ".gitignore": {
+      "bytes": 306,
+      "sha256": "2d1dfa2fdaf438e4463cdf330fe100acec4a60a506814e293bbcd224549d3ab8"
+    },
+    "01-启动稳定版.cmd": {
+      "bytes": 65,
+      "sha256": "0f10fc5374d19b394ffd9ef5cc809100ea5849f213da2ce28a92b1c69a75e590"
+    },
+    "02-空目录离线自检.cmd": {
+      "bytes": 93,
+      "sha256": "fcb88715aedf326bf367bef7092573071131addd7e16e710b18f81b66617e649"
+    },
+    "Dockerfile": {
+      "bytes": 865,
+      "sha256": "335452c8bad2c5283a28f1136d71746029ae1758aa5733ac666a378f4bd11572"
+    },
+    "Dockerfile.eco": {
+      "bytes": 1248,
+      "sha256": "6f6458710d13ca47be207af4da19218c5aa2b55d00fa1ca0f4320999302c5336"
+    },
+    "Dockerfile.eco.dockerignore": {
+      "bytes": 192,
+      "sha256": "cb74f849a0bf5e2dfdd250345900247d5c78ee478d509a6edd33ab16d37b0b91"
+    },
+    "LICENSE": {
+      "bytes": 11357,
+      "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
+    },
+    "README.md": {
+      "bytes": 1421,
+      "sha256": "27fda21ce30a4002a9837a02cb47c8f67a32fb02f437ec6853b4acb5dcd194d9"
+    },
+    "THIRD_PARTY/PyYAML-6.0.3-LICENSE.txt": {
+      "bytes": 1101,
+      "sha256": "8d3928f9dc4490fd635707cb88eb26bd764102a7282954307d3e5167a577e8a4"
+    },
+    "THIRD_PARTY/brain-threejs-MIT.txt": {
+      "bytes": 1467,
+      "sha256": "4af1177ed1ce0c07a1d1558ce12b5a3464f7a84f92f42cfe94d7622bab9e3b18"
+    },
+    "THIRD_PARTY/openjiuwen-0.1.22-LICENSE.txt": {
+      "bytes": 11357,
+      "sha256": "58d1e17ffe5109a7ae296caafcadfdbe6a7d176f0bc4ab01e12a689b0499d8bd"
+    },
+    "THIRD_PARTY/openjiuwen-0.1.22-moa-NOTICE.txt": {
+      "bytes": 1309,
+      "sha256": "14592aa7521bc98863f15142a421ac45344b28172c12991da0cb19c9118bf031"
+    },
+    "THIRD_PARTY/three-r160-LICENSE.txt": {
+      "bytes": 1081,
+      "sha256": "852e0e8699169bf9f6fdc6bda3e682d078dcbc738b5d33e74df594721bff271d"
+    },
+    "THIRD_PARTY/内容与许可证边界.md": {
+      "bytes": 2077,
+      "sha256": "40baaca5e7f93ecb8bb7e205594bb454bc301d5c78a8136587823fd0c9b87eaf"
+    },
+    "docs/ecosystem-report.md": {
+      "bytes": 4905,
+      "sha256": "b0eadcc2484abcc24214fa041919929eb23275c95774155ef388452a6a854e0e"
+    },
+    "docs/technical-and-deployment.md": {
+      "bytes": 3133,
+      "sha256": "72486cf51777345b1314a3e0e339cbad939f1ea64b2d68dfd10cc580749591f7"
+    },
+    "frontend/.gitignore": {
+      "bytes": 137,
+      "sha256": "c163902b6fbe1c25b94bef5c03372358dd744deb5599c8f366f52b1d1f5c667d"
+    },
+    "frontend/00-先读我.md": {
+      "bytes": 13028,
+      "sha256": "618c684244715c8c68d5ed8a09bace744223128477495e329db58b5ba3b05e6c"
+    },
+    "frontend/MINDTRACE_API_INTEGRATION.md": {
+      "bytes": 5151,
+      "sha256": "92dce20b98a4bc266985ee05465ed0387fb2b7fd46c44a6d7912e306d231e9ac"
+    },
+    "frontend/MINDTRACE_BRIDGE_INTEGRATION_AUDIT.md": {
+      "bytes": 3533,
+      "sha256": "2681c7a289611b22c2114809d576dde0e27f747a43efb20d63c87b6b83cf54f3"
+    },
+    "frontend/MINDTRACE_CHANGELOG.md": {
+      "bytes": 6785,
+      "sha256": "4f63ac2c0b5e7275d641cb08a256d34b88cf4fbabc4fd54048f8390dc5676d72"
+    },
+    "frontend/MINDTRACE_COMPETITION_READINESS.md": {
+      "bytes": 4248,
+      "sha256": "d49d80b5f70fb38eba54a0d6fb5192c524652a4da103c7677e530d73129c23d2"
+    },
+    "frontend/MINDTRACE_COMPONENT_MAP.md": {
+      "bytes": 3644,
+      "sha256": "2f0f3ef8434f5938417e04c6104980d7533de29fc1cf2f310bb91b2ea2317dbc"
+    },
+    "frontend/MINDTRACE_UI_DESIGN_SPEC.md": {
+      "bytes": 2758,
+      "sha256": "1e9631782dc3295ce2e4902f15e107fa0a7c13eeb9a3c9332dfdae5a9fc374aa"
+    },
+    "frontend/MINDTRACE_VISUAL_AUDIT.md": {
+      "bytes": 4668,
+      "sha256": "26c264310ab81c753d5d1aa0d07375f7ea125f1099d10f27de4a155a45ccd41a"
+    },
+    "frontend/MINDTRACE_VISUAL_TEST_REPORT.md": {
+      "bytes": 8223,
+      "sha256": "115745ab82f5dc12d75e4a114060278bf4456a115c5d630101e5a3432c93279b"
+    },
+    "frontend/README.md": {
+      "bytes": 6757,
+      "sha256": "6b48911e9f3c6b58669a0d33f08aecccd87e3cde55f992929b76a69596555c26"
+    },
+    "frontend/human/models/pial_Full_obj/lh.pial.obj": {
+      "bytes": 11255905,
+      "sha256": "84a5bc9f6232f4b813b20a916f6fe54aff1041ccf22232a513a562d7c677a26f"
+    },
+    "frontend/human/models/pial_Full_obj/rh.pial.obj": {
+      "bytes": 11160753,
+      "sha256": "6c22d548bf9264d0e4e723ddcf32c3d7db3da9cff787ff9327b8fc9f1ee6eeb7"
+    },
+    "frontend/launch.mjs": {
+      "bytes": 4138,
+      "sha256": "401b6c9797eae44354359cf44e43ae3c13462448bf265843e48b3b92d4cfcfbc"
+    },
+    "frontend/mind.css": {
+      "bytes": 14671,
+      "sha256": "cdc40023cc9711bbb400e95c54ff047ac62063c24217e4ffa12a62f234fad56c"
+    },
+    "frontend/mind.html": {
+      "bytes": 7993,
+      "sha256": "f9a142ad8a0d5784f5b4e7578edad84a0d092741f2474e5de81a949d3890208a"
+    },
+    "frontend/mind.js": {
+      "bytes": 23434,
+      "sha256": "7ff0607a66f7378b26fb189338815eaebe32b759ac0fd3074ded7730f744d2c0"
+    },
+    "frontend/mine/config/brain-anatomy.json": {
+      "bytes": 10913,
+      "sha256": "8f10c03c958aa82429119d56175a1650276e04a6524c9163de5012ff9513d962"
+    },
+    "frontend/mine/config/coordinate-provenance.json": {
+      "bytes": 12106,
+      "sha256": "5e01f53217b252f44aa4cb194e609b2facd2b17195f83fdef279bb8427132f71"
+    },
+    "frontend/mine/config/mindtrace.json": {
+      "bytes": 7029,
+      "sha256": "2deb7ae2ac193ddf1dcf4fb5b285af4faac257bfb36dbff7e6b2fcd2e4df957d"
+    },
+    "frontend/mine/config/nervous-system.inferred.json": {
+      "bytes": 6146,
+      "sha256": "a20e717ed83d85b906f9fd458eab4eab277e8f3b4f314e053379c6f586a716d5"
+    },
+    "frontend/mine/config/nervous-system.json": {
+      "bytes": 8890,
+      "sha256": "486d431aa5bc7b5108c0840e6af4a5b509009210b8c570adba03e33ce1d282c4"
+    },
+    "frontend/mine/config/user-mind.json": {
+      "bytes": 4363,
+      "sha256": "8d73959fb03693ff8c778cfd57cf076859ed841c23b942f6afb0c59d9ba9ff46"
+    },
+    "frontend/mine/css/app.css": {
+      "bytes": 23616,
+      "sha256": "f839c333a5fcf68e39a1236bbcb4c8ddec73f157ab7725003335f1482ba98934"
+    },
+    "frontend/mine/index.html": {
+      "bytes": 297,
+      "sha256": "c3dd938185c45d1805b0343ae0c5a5e88b6c94251ff69597ec53ce499aa83492"
+    },
+    "frontend/mine/js/bridge.js": {
+      "bytes": 3406,
+      "sha256": "1b0ef36b89e148e9b736389e88c7f467a9e989d312927b201e997bb7cf77fed3"
+    },
+    "frontend/mine/js/conversations.js": {
+      "bytes": 3341,
+      "sha256": "a12c7fa0fb0c67ecb2f96a4edec52a5f9f8e4782bff3157fe3cd822feaf72c1c"
+    },
+    "frontend/mine/js/custom-memory.js": {
+      "bytes": 5105,
+      "sha256": "728d896a6b4794094b9639a6b6b86e666e879d8b2e0785e7b65c75f095f06b66"
+    },
+    "frontend/mine/js/engine.js": {
+      "bytes": 4878,
+      "sha256": "b42e74324d3b662ebaef9e415187e923e6d4bac6185fe6183744f8e8cc3bff3a"
+    },
+    "frontend/mine/js/evidence.js": {
+      "bytes": 1592,
+      "sha256": "ffd5ecdfb9f5251aca075f8578255cda88e52559cd27619e87145361e84bc0d5"
+    },
+    "frontend/mine/js/main.js": {
+      "bytes": 52094,
+      "sha256": "201cabb264989d52fd759c4ee0707c813f0962f5ab0a28c470d0ac9af943c45d"
+    },
+    "frontend/mine/js/network.js": {
+      "bytes": 11878,
+      "sha256": "2e66911f05ff29389b38d1f2bcd5d87c9f77d6d0ba4c16610ea753a43c595148"
+    },
+    "frontend/mine/js/path-timeline.js": {
+      "bytes": 862,
+      "sha256": "770205fed8e96808dd3b84f948cb96e084ca33d7b46e8a0fa0828a4b6d73391e"
+    },
+    "frontend/mine/js/remote-memory.js": {
+      "bytes": 8818,
+      "sha256": "009c8a80e18cca46c9c741216a28bae547ac1d6be5af620b6dbcde9614a995b4"
+    },
+    "frontend/mine/js/review-panel.js": {
+      "bytes": 4848,
+      "sha256": "a4952a1fb60bab32a24d64cd565a02511fd6b883f790f7415904ab49c0941e66"
+    },
+    "frontend/mine/js/scene3d.js": {
+      "bytes": 9083,
+      "sha256": "45eafec6e4f6bb01fc798fc43be3cd597e7051457b2b0f5980cbce13c2efff05"
+    },
+    "frontend/mine/serve.mjs": {
+      "bytes": 163,
+      "sha256": "59517ecb84b789df2ff49f2bafa504ed17f317798bf222ebcccf9c80737da548"
+    },
+    "frontend/mine/tools/agent-demo.mjs": {
+      "bytes": 3179,
+      "sha256": "f439b438bd208267e2a9fe058b5d13d140fe34da168897f6fb56e6345fcbe0cf"
+    },
+    "frontend/mine/tools/audit-anatomy.mjs": {
+      "bytes": 2657,
+      "sha256": "924f591b4e3fd25cc9442b54d7d76ee816eebdc2aa44dca749285c09d015304c"
+    },
+    "frontend/mine/tools/cdp.mjs": {
+      "bytes": 4295,
+      "sha256": "8b053c9d33aa342e83b5c6f7096ae734992ff612f6c3eb61e486f2f23de869ab"
+    },
+    "frontend/mine/tools/extract_anchors.py": {
+      "bytes": 7295,
+      "sha256": "c0279c0fe5b4f988c05bb2f4b0bc6ab960c5f359a7312df019ba1dfbeb26cd2f"
+    },
+    "frontend/mine/tools/probe-anatomy-only.mjs": {
+      "bytes": 7230,
+      "sha256": "d0e615db9b246c6abf94bfed21070929a485dc97f15831364a5fff16aef3d241"
+    },
+    "frontend/mine/tools/probe-anatomy.mjs": {
+      "bytes": 5682,
+      "sha256": "c10c700d9936fbfe6b8f527fcfefe1643c49afb149cb4546c1f20a456a51ad5f"
+    },
+    "frontend/mine/tools/probe-bridge.mjs": {
+      "bytes": 7127,
+      "sha256": "7c003661dd490b4338520d5c837dfaab4cc38c3755cd57b597f5b9bf3edb6277"
+    },
+    "frontend/mine/tools/probe-competition.mjs": {
+      "bytes": 8491,
+      "sha256": "8cdc8366504bb441a580491b3df0c6569f234cfc18e46ecc72a11b98d6736cad"
+    },
+    "frontend/mine/tools/probe-contrast.mjs": {
+      "bytes": 6594,
+      "sha256": "8a855a0f6895a9a53ec08f9e5e31c3fba82c012dc8a7f2b293b2476c51693031"
+    },
+    "frontend/mine/tools/probe-conversations.mjs": {
+      "bytes": 6570,
+      "sha256": "14baca5727557c040111137c3355d74297fab4e59736979ac161bede5e6ce5ad"
+    },
+    "frontend/mine/tools/probe-embed.mjs": {
+      "bytes": 4732,
+      "sha256": "03d761363eda0676d8551e2106b72765dbc26052c4d2512b66f5446cb57e0225"
+    },
+    "frontend/mine/tools/probe-frame.mjs": {
+      "bytes": 4177,
+      "sha256": "bb078aab2ec0eee231425566d079b687ba5f3aa41cf37682836c21df81c5e8ca"
+    },
+    "frontend/mine/tools/probe-latest.mjs": {
+      "bytes": 137,
+      "sha256": "e911ac6e2bae470a32d2f9f8876cf51ce0e29b6abe3f935a3e164d3595fae547"
+    },
+    "frontend/mine/tools/probe-oopif.mjs": {
+      "bytes": 4084,
+      "sha256": "d6d0dea4b075198d8619f089e581ab1a9250551f20a2be0d4fba7359de64949e"
+    },
+    "frontend/mine/tools/probe-path-repair.mjs": {
+      "bytes": 7416,
+      "sha256": "d29ab95824658e509217a36c812e8cd86d0dbef19ea9d5074e53824332764643"
+    },
+    "frontend/mine/tools/probe-sniff.mjs": {
+      "bytes": 3302,
+      "sha256": "16bdde8c488e3c5ce94728430ef79e5079b28d82e2b91b1d40fb778cdb620406"
+    },
+    "frontend/mine/tools/probe-traces.mjs": {
+      "bytes": 6196,
+      "sha256": "a979a7c7bcb3a0d75e132622388333981a5d6b5992c8267e0995d088195205f9"
+    },
+    "frontend/mine/tools/probe-usermind.mjs": {
+      "bytes": 5474,
+      "sha256": "48f74b12e907aa588aaa2d96b4a2a91a7c1219a73d5d4b01ab667c4e599ec129"
+    },
+    "frontend/mine/tools/probe-v3.mjs": {
+      "bytes": 5776,
+      "sha256": "6b6a211b1bd4fe0e8f65f4a27486d10c9a80d5dbfd53f1ea8207f4a4592e65a4"
+    },
+    "frontend/mine/tools/probe.mjs": {
+      "bytes": 7442,
+      "sha256": "73397192658daddfc131e6fba2d7b29c40d68cbfd23e08f6a1b7369e8fbef7dd"
+    },
+    "frontend/mine/vendor/three/build/three.module.js": {
+      "bytes": 1326016,
+      "sha256": "c6eacae1ec5fd832160227ca7441311c8b30dee0419af87954fb9df6d105bf1f"
+    },
+    "frontend/mine/vendor/three/examples/jsm/controls/OrbitControls.js": {
+      "bytes": 31285,
+      "sha256": "61d15e0b6249a9de000690276968e355f2855870657c9f4290c33163b6ab6f49"
+    },
+    "frontend/mine/vendor/three/examples/jsm/loaders/OBJLoader.js": {
+      "bytes": 22080,
+      "sha256": "2c134b03ea86d187a3489b0feab655dcebf4a5540340cda50af7a324ed32e9bb"
+    },
+    "frontend/mine/vendor/three/examples/jsm/postprocessing/EffectComposer.js": {
+      "bytes": 4882,
+      "sha256": "0dbb9c044721be861e8b7f17a273475c47388cee6fd16474c56d715df2fe65b2"
+    },
+    "frontend/mine/vendor/three/examples/jsm/postprocessing/MaskPass.js": {
+      "bytes": 2335,
+      "sha256": "b0360737a0fa5a3416f062915a16b0448a93f26e01d0e559d9c9cfac8b9cf46d"
+    },
+    "frontend/mine/vendor/three/examples/jsm/postprocessing/Pass.js": {
+      "bytes": 1801,
+      "sha256": "e142845fdd6a19d979c6f064dd71e5f5b7a4d35bd6eb4f5af46edf2eabff9da9"
+    },
+    "frontend/mine/vendor/three/examples/jsm/postprocessing/RenderPass.js": {
+      "bytes": 2014,
+      "sha256": "3803c4931557a095252dc1165e5724e100f55713f43b55fe00c8f31efab76a9d"
+    },
+    "frontend/mine/vendor/three/examples/jsm/postprocessing/ShaderPass.js": {
+      "bytes": 1653,
+      "sha256": "84d3854fd7e42a4a0aeddd6c58c902ad0b3aea82bf7d5e7cb76c24248acfb0b7"
+    },
+    "frontend/mine/vendor/three/examples/jsm/postprocessing/UnrealBloomPass.js": {
+      "bytes": 12821,
+      "sha256": "1c9722bc4c2877088bfe022dcfe509f67cb08e6010673e7a432c0d550ccd3dae"
+    },
+    "frontend/mine/vendor/three/examples/jsm/shaders/CopyShader.js": {
+      "bytes": 616,
+      "sha256": "5827504ed05e7ae252e75f53b3fb10caa96ec21e70a78143e9ef90d430f1107e"
+    },
+    "frontend/mine/vendor/three/examples/jsm/shaders/LuminosityHighPassShader.js": {
+      "bytes": 1258,
+      "sha256": "588f7563a93314b42f7d8ae286b3589f688100bf95d5364763e1f1991a893ecd"
+    },
+    "frontend/mine/启动服务.bat": {
+      "bytes": 84,
+      "sha256": "af2eed57617f65708b427f7fe1babc1b5b6afb535f8073cf6e281910381243b6"
+    },
+    "frontend/mtbridge/README.md": {
+      "bytes": 10874,
+      "sha256": "444067c72dd8a7fd56338e6eddb14c590c635ec1dae2f3fda8f0511dcc526c56"
+    },
+    "frontend/mtbridge/bridge.py": {
+      "bytes": 30245,
+      "sha256": "a15ffbf3547e2a3fc03afdab27a20f979d52a0e1f91b254c4a8cb22d2e80f7fd"
+    },
+    "frontend/mtbridge/preview_bridge.py": {
+      "bytes": 967,
+      "sha256": "b00ccf3774d02e0a266e5d48cc0362f9e86b1c3df32520a59791d3d1f8b5af54"
+    },
+    "frontend/mtbridge/tools/record_traces.py": {
+      "bytes": 15371,
+      "sha256": "df90871067aff18991d1b3e7aa0f118de0cd27b0c52bb6480c52be2b8e3828ad"
+    },
+    "frontend/mtbridge/tools/seed_contrast.py": {
+      "bytes": 3614,
+      "sha256": "9b3622e82a1ff7788d7c2bb2db1cda44b92520f60f9972f91f2432a3f2197c12"
+    },
+    "frontend/mtbridge/启动桥.bat": {
+      "bytes": 86,
+      "sha256": "505095f259f13e7d7f410a024be513f498f8e1d289298f8df30afeee05a0dc3c"
+    },
+    "frontend/path-inference.mjs": {
+      "bytes": 4187,
+      "sha256": "6f8c2330e35b6e9dc98b45a0d210728f6da87cbcd5cb32ce7b8ff58d704140e6"
+    },
+    "frontend/preview-server.mjs": {
+      "bytes": 2453,
+      "sha256": "f4791e1ab36865ef8b3ca756f79fd531491f1f8f567536f70317b5e9afba7ec5"
+    },
+    "frontend/server.mjs": {
+      "bytes": 20095,
+      "sha256": "fce3bf1817576802acaed5f4854d1d07c98035b270552b18a880e549c5dddfb1"
+    },
+    "frontend/shared/chat-submission.mjs": {
+      "bytes": 358,
+      "sha256": "2aac76744c8179b8d4bf200e57970c324fb94da9108ce3d7ee3277be4540c4c8"
+    },
+    "frontend/shared/infer-core.mjs": {
+      "bytes": 7267,
+      "sha256": "9d7bdb96a95c4d0886d0595c637c314fa5324547e21d703bab785e16c4210d3c"
+    },
+    "frontend/shared/progress-status.mjs": {
+      "bytes": 3643,
+      "sha256": "22039298e1e4e235f8197ae86a55b6968557d3cc66cabd43742f681509368b81"
+    },
+    "frontend/shared/region-match.mjs": {
+      "bytes": 4627,
+      "sha256": "e1e68bcd6b0e6b4749af5c06a3e46287a164200af57c396a5b0de18d5097501d"
+    },
+    "frontend/shared/semantic-lighting.mjs": {
+      "bytes": 4507,
+      "sha256": "a41f4f807b02ca0402afe501520d80d28909989ed90b8cdd41a000bb8db222c7"
+    },
+    "frontend/shared/turn-illustration.mjs": {
+      "bytes": 765,
+      "sha256": "0dec6a9fc45710d470d30c9bed59651f6c133924d2fe385a6d04cf0a56205214"
+    },
+    "frontend/启动.bat": {
+      "bytes": 71,
+      "sha256": "a65155fb05ae221f38ccd729efa4d79f8bd46ec33b44896e518e7d3069623271"
+    },
+    "frontend/启动新版.bat": {
+      "bytes": 70,
+      "sha256": "50cd6b4c93520e1f7872ebc403ff7ee6ce8bc2ed3c8e98100a208383f9cef52b"
+    },
+    "package-lock.json": {
+      "bytes": 262,
+      "sha256": "ef4e2dce5680002ae576db9857294a98e5cc8e3376dfa10d872b990f426c29cb"
+    },
+    "package.json": {
+      "bytes": 363,
+      "sha256": "d934a8cad5adb30b3242e6a5a94ebe2f077ae1a94f39ef098b088ccf160a4712"
+    },
+    "portable/eco/README.md": {
+      "bytes": 2099,
+      "sha256": "227a02b8e5a1fc4234b68b19da8431d522cfc3f75c3b2904ee5ae63269626f91"
+    },
+    "portable/eco/openjiuwen-0.1.22-py3-none-any.whl": {
+      "bytes": 9449125,
+      "sha256": "57ae5b77fae757d1ef7091a6e0dccc460a265bdfc457bc8320a3ee0f7b9ec9ea"
+    },
+    "portable/eco/permission_worker.py": {
+      "bytes": 3266,
+      "sha256": "5d93c988bfa6b866b4d1aa7895f8e8f88eea695ad16aeedfeb2e97b96810e3da"
+    },
+    "portable/eco/pyyaml-6.0.3-pure.zip": {
+      "bytes": 41955,
+      "sha256": "cca3d0d07169c2e7a0d9b7199cb717aa8a18425492e5673d91bfe106ac02e771"
+    },
+    "portable/integrity.py": {
+      "bytes": 3052,
+      "sha256": "68f0d81dbefbc414266cbca023878e7aeb0f630ce4e1bca7ae2cfa299466c68b"
+    },
+    "portable/launch.mjs": {
+      "bytes": 8164,
+      "sha256": "79d85b2c3d114ea940432f55378b19633b3111809671e637c2cc8abccead5c08"
+    },
+    "portable/profile.json": {
+      "bytes": 587,
+      "sha256": "a3ad56c1ca034536f07b7be1f0f0676d2da0cd5c4dea0f2eaa716d3772ff5a6e"
+    },
+    "portable/regeneration-input/04-人味协议与话术对照.v3.md": {
+      "bytes": 36181,
+      "sha256": "8339ac19aaab89378a1dc1ad4e368bfd8c54b0c8a677afa4db1f5645ea369d75"
+    },
+    "portable/requirements.lock.txt": {
+      "bytes": 71,
+      "sha256": "dfbf46b17ea206da4d5109cdae1ad54913e66cbef6ee0945ac8081d0d18710cd"
+    },
+    "portable/start.cmd": {
+      "bytes": 60,
+      "sha256": "c40c75fb62ba65619e66a100e135da27780b5fc9ce9342976a17ed69328de51c"
+    },
+    "portable/start.ps1": {
+      "bytes": 103,
+      "sha256": "32bc65f5862bfc6c407774520a837d9650f832d9815022ee6a52c84f3973c7d7"
+    },
+    "portable/start.sh": {
+      "bytes": 102,
+      "sha256": "edb8dba68742fffcc93c1505f28776aedffcafb9d03d8f9cae76f17d19b4aebb"
+    },
+    "portable/verify_lexicon.py": {
+      "bytes": 2394,
+      "sha256": "52cff9bec2232af9e3adf4fe07947d1f927f7bbc9178fb5a921c38b78228ab20"
+    },
+    "portable/使用说明.md": {
+      "bytes": 4597,
+      "sha256": "38333fa77dea70053710778706197090cabecdb2a929c70ef5b880462f665c36"
+    },
+    "requirements.txt": {
+      "bytes": 106,
+      "sha256": "f1802f81fcbe90f0d8cecb0c0e1d63f7e4628b4f3c8f9ff4f9b6595cfc6117e5"
+    },
+    "runtime/data/rag_chunks.jsonl": {
+      "bytes": 68802,
+      "sha256": "d190afc4b79973baed00f32b9d61baf76ba32fb15e9c658c20677becaea48cb2"
+    },
+    "runtime/docs/asset-risk-lexicon.yaml": {
+      "bytes": 48437,
+      "sha256": "f2a053cb1066df4a474776120b67ff432f7ecdd36d64ab79cfada5059b658ab5"
+    },
+    "runtime/knowledge/KNOWLEDGE_POLICY.md": {
+      "bytes": 2070,
+      "sha256": "06625f924a7d4602d5f26e80178b400fa7d21c1c0faee032a9c6fe4e7c1ac8aa"
+    },
+    "runtime/knowledge/archive/MINDTRACE-RESTORED-20261201/2-六层因果链操作手册.md": {
+      "bytes": 35321,
+      "sha256": "7e82b0176490c0088bb0a0f7ee13145e46897869c85249bb1faf8106cc4466a0"
+    },
+    "runtime/knowledge/archive/MINDTRACE-RESTORED-20261201/3-五型判定手册.md": {
+      "bytes": 10003,
+      "sha256": "288a9ffabab130bd7585ff4afd12cb851cd77dffb14a57a9b4e0acaac28c4188"
+    },
+    "runtime/knowledge/curated/common-professional-v1.jsonl": {
+      "bytes": 99222,
+      "sha256": "5cabe5314d23d12f58ed5abb2296422efa74eda3ab2852ce40d8099f526101d9"
+    },
+    "runtime/knowledge/curated/trace-b-units.jsonl": {
+      "bytes": 44655,
+      "sha256": "f1665a5c0f48817d0783dbd681d9e297e96480baf8f0317d32987679f33f86cc"
+    },
+    "runtime/knowledge/reference/00-总设计.md": {
+      "bytes": 9460,
+      "sha256": "9b1a1b0d4a62771e3a494e5977c732ea565e61f77c791f19cfa39afa36823439"
+    },
+    "runtime/knowledge/reference/01-总则.md": {
+      "bytes": 6909,
+      "sha256": "cbb97b03ddf699ceea5741663626b0c477b0ed021e18ea4382def5e49c5dd475"
+    },
+    "runtime/knowledge/reference/01-核心层/1-九种力详解.md": {
+      "bytes": 17862,
+      "sha256": "384f45994137c3da1444f28ae1da135dadf26e8ef0862585ef1b71aae492b841"
+    },
+    "runtime/knowledge/reference/01-核心层/2-六层因果链操作手册.md": {
+      "bytes": 32667,
+      "sha256": "8d9c50f0ca7728dbb2773b5b58cfc8f8f8ff047d02750c21e44738c635f25b5c"
+    },
+    "runtime/knowledge/reference/01-核心层/3-五型判定手册.md": {
+      "bytes": 8996,
+      "sha256": "9c6c4cfd95ee0adec4f709486ee913f8f8ea4a19e95a117e7ed48287e065aa1b"
+    },
+    "runtime/knowledge/reference/01-核心层/4-五项校验执行细则.md": {
+      "bytes": 8231,
+      "sha256": "4b17f473bf23dff5d74868b05142ba615fb0cb5703a56246cc28e5594c3d10fc"
+    },
+    "runtime/knowledge/reference/01-核心层/5-潜意识与防御机制.md": {
+      "bytes": 11840,
+      "sha256": "83cbcd4cd69b5d6117729b5009da102b4dcfaed3c02277982b4b22111d9e5471"
+    },
+    "runtime/knowledge/reference/01-核心层/6-神经科学基础.md": {
+      "bytes": 10582,
+      "sha256": "3731c04c79a323c909f096b43a5a97dabd2d107e32b50886ddc4d0eb346dd9ef"
+    },
+    "runtime/knowledge/reference/01-核心层/7-心理创伤.md": {
+      "bytes": 12410,
+      "sha256": "c64750ba64aa7517c6533df6b616d1b6867c53997dea5575c58fa6b31ab18668"
+    },
+    "runtime/knowledge/reference/01-核心层/8-童年经历与依恋.md": {
+      "bytes": 10850,
+      "sha256": "0bc58ee7f2d899e2c7957156328c61de5bd4ef65fd326b760b02d7a0726721eb"
+    },
+    "runtime/knowledge/reference/01-核心层/9-行为解释与改善复盘.md": {
+      "bytes": 11172,
+      "sha256": "11a544fe3bc0a041bc11634453427c246dedb969f3ef5c12db851bfac7a7105d"
+    },
+    "runtime/knowledge/reference/02-索引层/1-认知偏差与心理效应索引.md": {
+      "bytes": 14573,
+      "sha256": "42e78606d44c946eb914c980f8cbbf2340a0f231687b79494ef562869130bb4d"
+    },
+    "runtime/knowledge/reference/02-索引层/2-图式清单.md": {
+      "bytes": 14473,
+      "sha256": "d66b105c34c5e66520bd29f3844e24fe0e8fa33f14ab986d88a130c301b8eed6"
+    },
+    "runtime/knowledge/reference/03-边界层/1-转介识别信号.md": {
+      "bytes": 7001,
+      "sha256": "4a0189ded8ba0bca58271871525d8b06541c9c10b10c3d81e1e89089aa5ca17c"
+    },
+    "runtime/knowledge/reference/04-延伸阅读/1-百本书单核对表.md": {
+      "bytes": 12575,
+      "sha256": "36a59b9c28e35852efdd58327a109b8874073a94df528c9797ea2d44fb958c82"
+    },
+    "runtime/knowledge/reference/审查报告整改对照表.md": {
+      "bytes": 30274,
+      "sha256": "ab86e234e1a6de9e5e9bbcf75df9b2a14edc0e2d4c371132e312e80b216dfa5a"
+    },
+    "runtime/knowledge/reference/来路MindTrace-业务资料库v1-完整版.md": {
+      "bytes": 160508,
+      "sha256": "f15907edd871ef64fa43aabf8995245aae6f5373d5f43ffd53bf5664fefcd7de"
+    },
+    "runtime/memory_cli.py": {
+      "bytes": 4010,
+      "sha256": "a0814e04b4800cdbaa1c152c35c9c4e103a5cc61e008f160de3815369276f657"
+    },
+    "runtime/run_agent.py": {
+      "bytes": 4515,
+      "sha256": "8c79211be32d27d5c0fe9a0023568040556bd9b31333a87964b155c976b2d07a"
+    },
+    "runtime/scripts/acceptance_run.py": {
+      "bytes": 13586,
+      "sha256": "e7ebf90c42d8a4f15f8bfc39048ead24f9794a594ff050c12535991ee3ba58bb"
+    },
+    "runtime/scripts/audit_legacy_model_fallback.py": {
+      "bytes": 2522,
+      "sha256": "41bf15b0d21acb1775f9563a461cd25aff9444852398c311aeadc242550c4510"
+    },
+    "runtime/scripts/audit_static.py": {
+      "bytes": 10941,
+      "sha256": "55e04726d8f64bfbdca5766c0008f8d8079dc06a61cb56a9b917a650856dc48b"
+    },
+    "runtime/scripts/build_rag_b.py": {
+      "bytes": 2872,
+      "sha256": "fcfc8f5ebcb8f3ee6e6773fac373f16707a2f4991a12eb868845f3423354e5bd"
+    },
+    "runtime/scripts/gen_lexicon.py": {
+      "bytes": 28247,
+      "sha256": "cf6cce0c6d78abafa8d7decac283bb88c5093441e451aeed98e90ce6776a9e44"
+    },
+    "runtime/scripts/human_trial.py": {
+      "bytes": 4201,
+      "sha256": "5b11321682ee61fbe63e42c94066695e3aeaa3937d490f12b3b009711489cea6"
+    },
+    "runtime/scripts/memory_ab.py": {
+      "bytes": 6074,
+      "sha256": "c3d55c5b81185a2faa93a0ad3ebeb6c13bc8e3cb072710810850186bb6ae4ff6"
+    },
+    "runtime/scripts/multisession_ab.py": {
+      "bytes": 6482,
+      "sha256": "828d7bac9ea5b7a5a53b74100e6424f879234f175f3ca68aaab0595b0c48b1d3"
+    },
+    "runtime/scripts/multisession_scenarios.py": {
+      "bytes": 8084,
+      "sha256": "30961f8feb711a51df8b8f856f22ea2cfbc83d73f4bc782b659753214b41d0ef"
+    },
+    "runtime/scripts/probe_revision2.py": {
+      "bytes": 8693,
+      "sha256": "9acec8ee4e3d11a88a921254e5ea2929ad3a3c404b1a1bfdcffcf7c458266ebd"
+    },
+    "runtime/scripts/rag_ab.py": {
+      "bytes": 8896,
+      "sha256": "103a89fbed7d53cc29d7641282e51b76414b4cb3b0e7d51d6d643243c20152e1"
+    },
+    "runtime/scripts/stability_run.py": {
+      "bytes": 5728,
+      "sha256": "d2ba01e5c50dd9be2f38823f577aef66ca09697bfb224a0514f436df8aa237ff"
+    },
+    "runtime/scripts/verify_offline.py": {
+      "bytes": 2750,
+      "sha256": "882befe3b276e7df9c8aaed31f9ea8141062cd1239290167107e4708c7c6e4d9"
+    },
+    "runtime/scripts/web_bridge.py": {
+      "bytes": 24130,
+      "sha256": "4739b1067410f5bd7dabf0320a43dfc0f8cbc3a2220781f8c6c272be4004c19b"
+    },
+    "runtime/scripts/web_local.mjs": {
+      "bytes": 3533,
+      "sha256": "346134e732e8a871bde7df69892deed2ae6f2db8d516329c29c9e3269ba6e260"
+    },
+    "runtime/sessions_cli.py": {
+      "bytes": 3685,
+      "sha256": "af267e706abb934b8766eb1829f18cdd9fe0653c068e1bf9a9505f48464d2aec"
+    },
+    "runtime/spec/prompts/1-镜像师.v2.md": {
+      "bytes": 13591,
+      "sha256": "74eb8e7109177eb4e3dbe49a95add18f112e7bca3ff46db58879deb68846a84d"
+    },
+    "runtime/spec/prompts/2-愈疗师.v2.md": {
+      "bytes": 16689,
+      "sha256": "64049b5fac0306064f4dd473171059d49aeeee53100d629d56cae6d3446f0917"
+    },
+    "runtime/spec/prompts/3-溯源师.v2.md": {
+      "bytes": 32118,
+      "sha256": "3285767471437b3b9a73c7eab891a0ca8b5551870200feee1d6a91620fac001d"
+    },
+    "runtime/spec/prompts/4-叙事师.v2.md": {
+      "bytes": 9521,
+      "sha256": "9bff4c54946607346fc4136b89ed4fc8c92e4aafede0f7f045ade7116b7a0eef"
+    },
+    "runtime/spec/prompts/5-规划师.v2.md": {
+      "bytes": 12434,
+      "sha256": "7a3081a630f8c3b9d05fab01507e75d59c77145cbce57b1d8f753a3bab387595"
+    },
+    "runtime/spec/prompts/6-总调度.v2.md": {
+      "bytes": 7345,
+      "sha256": "b0590807f9a4ec38a74bd5695e65df146208a97e2cb35fddf475766561e7c321"
+    },
+    "runtime/spec/reference/03-数据结构与接口协议.v2.md": {
+      "bytes": 69546,
+      "sha256": "59648839c4f5d4c65016334fa07b31a336137dc4799a0a18ad5f91fe1e2eda4f"
+    },
+    "runtime/spec/reference/06-输出改写安全规格.md": {
+      "bytes": 21411,
+      "sha256": "d1e4da1ac807241a0b5e11ebd35012a0e5de794d076fd1d4ca0395ef5f5f489e"
+    },
+    "runtime/spec/reference/07-安全层backlog.md": {
+      "bytes": 33331,
+      "sha256": "5f958d6a8a695f7a4ddd1edda503d54e502a3985980717a0ab2b5e456ea2fdb4"
+    },
+    "runtime/spec/reference/CHANGELOG-03.md": {
+      "bytes": 40324,
+      "sha256": "97122353c93a3333b2285860ff2bf63ed0099c19a7ba686091ee3694f1d036da"
+    },
+    "runtime/spec/reference/CHANGELOG-04-v3.md": {
+      "bytes": 9450,
+      "sha256": "506a1ce6bf5f4e29f961be21bde8601cccef7d14a7fbceeb6ca67c219ebb0486"
+    },
+    "runtime/spec/reference/source-旧版交接/00-必读-项目总览.md": {
+      "bytes": 17307,
+      "sha256": "c318f6e38d263dfba79b02e72b7412fa571ef8dc9e7365ec2d7bb79b510a78ae"
+    },
+    "runtime/spec/reference/source-旧版交接/01-给新平台AI的开工指令.md": {
+      "bytes": 7467,
+      "sha256": "45a58b73fd89efa17dd91a052f6b9d7144c929377d1ddfe890851490d2b30bfd"
+    },
+    "runtime/spec/reference/source-旧版交接/02-五专家提示词/1-镜像师.md": {
+      "bytes": 5113,
+      "sha256": "daa48015abbc680af8540bf920224879c8b2103cb99a0c4dadb8f0a45d91694e"
+    },
+    "runtime/spec/reference/source-旧版交接/02-五专家提示词/2-愈疗师.md": {
+      "bytes": 5675,
+      "sha256": "099d4b6f8f6321bd9713ca603b29df3efb0ec39ab61f469b8a6e1c74e85d2f7a"
+    },
+    "runtime/spec/reference/source-旧版交接/02-五专家提示词/3-溯源师.md": {
+      "bytes": 9994,
+      "sha256": "379caf55de0d5d77bf3b6a573e893c0bf83123f16a39007566dd21b80e81320e"
+    },
+    "runtime/spec/reference/source-旧版交接/02-五专家提示词/4-叙事师.md": {
+      "bytes": 4003,
+      "sha256": "564d1ffffed4462772ee4c1be09e5e29df9336d60d79b4d6e461a514e5c61da0"
+    },
+    "runtime/spec/reference/source-旧版交接/02-五专家提示词/5-规划师.md": {
+      "bytes": 4994,
+      "sha256": "3b1f8ca22d24c8a12bcd5738fd57b10a6d85cb799bee71543e982154325cfd1c"
+    },
+    "runtime/spec/reference/source-旧版交接/02-五专家提示词/6-总调度.md": {
+      "bytes": 2965,
+      "sha256": "157b2b5d2778355106f64052e3740e65292b27b4f3b4768f18629bcb1161b03e"
+    },
+    "runtime/spec/reference/source-旧版交接/03-数据结构与接口协议.md": {
+      "bytes": 11104,
+      "sha256": "6d2b3d68b40f8eb7c02ba2218fb1e9f9d9f201bcb99dcc403bbc0040c83dc937"
+    },
+    "runtime/spec/reference/source-旧版交接/04-人味协议与话术对照.md": {
+      "bytes": 8380,
+      "sha256": "d296eeecfd22cf32169400972acf2ce938519d23c54e16e5f73828bc49d6e1f7"
+    },
+    "runtime/spec/reference/source-旧版交接/05-实现现状与已知问题.md": {
+      "bytes": 8463,
+      "sha256": "09b7e246056e75ad61cf894f917182d416628e95e65e6bc5460b67754fc0ce42"
+    },
+    "runtime/spec/reference/source-旧版交接/06-验收清单.md": {
+      "bytes": 6538,
+      "sha256": "8f3af83aa7cd07547f75f29020858eea6db0920589b8be89c63516d66427643e"
+    },
+    "runtime/spec/reference/附录-调用时序.md": {
+      "bytes": 13130,
+      "sha256": "31cf64577b8f31b29d468e91ce9c8193540d1ae9ce7096e61f46ccbaece0e9db"
+    },
+    "runtime/spec/reference/预判清单-其余五角色.md": {
+      "bytes": 20622,
+      "sha256": "61f24edb98f8dc25b159091045d081c028917755a020a71f0805f64070595d78"
+    },
+    "runtime/spec/reference/验收单-多轮项附录.md": {
+      "bytes": 7920,
+      "sha256": "23849f75c2ae39d3a268fa32a8fe5ef6153ccac3a72fd0eb310afcd2b41b1252"
+    },
+    "runtime/src/business_rules.py": {
+      "bytes": 12922,
+      "sha256": "32866eca25b756499b8c2b1d416ec099d2e245a99af01850e0d1012a2de67d2a"
+    },
+    "runtime/src/claim_guard.py": {
+      "bytes": 31032,
+      "sha256": "a873c0bab25eec3d15fcfc97c476161d2daae781cec83f5caefda259e7d57331"
+    },
+    "runtime/src/deep_entry_extract.py": {
+      "bytes": 12899,
+      "sha256": "01757524be06de6c7b40b935fccb273f6e02c30c30f57db7aa55d93c9922686c"
+    },
+    "runtime/src/deep_inference.py": {
+      "bytes": 10854,
+      "sha256": "79747a37d91b21b5f50b37c74d10d4adb1b21dc1dd61e4fece300108b4bd54f3"
+    },
+    "runtime/src/eco_rag_gate.py": {
+      "bytes": 5196,
+      "sha256": "a4c65675dca1c247086a9e8736a16fa820695ae0cf5526496e0af79e20593f22"
+    },
+    "runtime/src/entry_diagnostics.py": {
+      "bytes": 11277,
+      "sha256": "d6edc1f7084e3b97304f9f0610318e56c95fc436ea16e4d86f82de8a911daf0b"
+    },
+    "runtime/src/experts.py": {
+      "bytes": 44721,
+      "sha256": "367f2911503456aa012e280247b7260596ff5d13d877d7d2eec29ca7be642e5a"
+    },
+    "runtime/src/input_signal.py": {
+      "bytes": 6418,
+      "sha256": "7ed3d9a8678cd8445737992e65f42d6d1bc652ca573b2e09e5c982fabd69a58e"
+    },
+    "runtime/src/l0_entry_extract.py": {
+      "bytes": 3551,
+      "sha256": "abf9182fce14a4212ea14f9b540822927b231c1d83a84dff66408e453c126db5"
+    },
+    "runtime/src/lexicon_generated.py": {
+      "bytes": 1977,
+      "sha256": "27699ec181c80822a5eb4752b4493eaa4dd449fbf65243109e0057a2b79e3520"
+    },
+    "runtime/src/longitudinal.py": {
+      "bytes": 13920,
+      "sha256": "81bcf3cc360c5017ae57b400d77458eb1cc6dd04fcd8e2fb00083000bbe2190d"
+    },
+    "runtime/src/material_flow.py": {
+      "bytes": 17563,
+      "sha256": "77f303226a45c72ac4bb728b1ab2c37699be4a8e3270c9ba48be8f873769c20c"
+    },
+    "runtime/src/model_client.py": {
+      "bytes": 11303,
+      "sha256": "ef62e8ebcea960d8519f8ec3afe99d6877f7ed23c4349b1a59f1bc0420aa8cfb"
+    },
+    "runtime/src/multisession.py": {
+      "bytes": 37904,
+      "sha256": "8cbc4a49d3621eaf190e8f9b416939af45a286ea4b712da20889d3389a9838f9"
+    },
+    "runtime/src/orchestrator.py": {
+      "bytes": 75343,
+      "sha256": "40a198f3c8f519742c48d57baec912befc9b5bab5ced4be47039188101ae6eb4"
+    },
+    "runtime/src/output_rewrite.py": {
+      "bytes": 21674,
+      "sha256": "aea9f0b4cbe31991b74c49162ffc83564998dc9dc111acde461b436e6a678e5b"
+    },
+    "runtime/src/personal_memory.py": {
+      "bytes": 23560,
+      "sha256": "a8e8efc528d1075dd1117c7f60387905b2b0e8ac4c19e6a657c9bcc1708c1d9b"
+    },
+    "runtime/src/preview_cards.py": {
+      "bytes": 7353,
+      "sha256": "c327a931cd3e841eb14688629eb80ce8ebc05428de961b112ca5fb46b7e973dc"
+    },
+    "runtime/src/rag_store.py": {
+      "bytes": 12625,
+      "sha256": "82075c6105b0fba0539ff3c2ccbd1677e1b02d0bd0389b3331dfc6b4ca85a917"
+    },
+    "runtime/src/reference_boundaries.py": {
+      "bytes": 1281,
+      "sha256": "c9ca14be99e987a93daba518cd164ba81a7f1dfa8fff66b9f9a7fa8d919b5623"
+    },
+    "runtime/src/reply_fallback.py": {
+      "bytes": 31227,
+      "sha256": "04ed771b4eaa7bd205601ef14bbbe510b49ebaf32854034f95bd0573384293d7"
+    },
+    "runtime/src/reply_guard.py": {
+      "bytes": 4220,
+      "sha256": "6ea07bdf7409e42da6353fc5b0ad8a529e8531b2434ad051ea6783b4fda75422"
+    },
+    "runtime/src/risk_guard.py": {
+      "bytes": 34132,
+      "sha256": "d228f87b01ff570beb605694e7f31e8407574383a94cd1cce56a04e22886b3ee"
+    },
+    "runtime/src/risk_normalize.py": {
+      "bytes": 1902,
+      "sha256": "d67752896338a51cfd5af81bd966f903e5dfd7b81b0297acddf730f2a6829218"
+    },
+    "runtime/src/safety_check.py": {
+      "bytes": 2923,
+      "sha256": "6cff2daec2280e904d5b2218b81ec26787a3517c7234d4fde8ed8152cfa8a5c3"
+    },
+    "runtime/src/state_derive.py": {
+      "bytes": 18526,
+      "sha256": "b39d79da797db64c86c8af1aef2513dfc8a6b3a9fdb9427e1d487cb9ee4cfc2e"
+    },
+    "runtime/src/state_store.py": {
+      "bytes": 32586,
+      "sha256": "6e2f1af71b62cdcb28338f3fdaf132271c1f1889c1902a16689eb055a6961e1e"
+    },
+    "runtime/src/summary_confirmation.py": {
+      "bytes": 53052,
+      "sha256": "47b67cc77eefcb3366df9c84254ec4d9ec0086ab20cb07771025c59e61044cc7"
+    },
+    "runtime/src/summary_events.py": {
+      "bytes": 4996,
+      "sha256": "00c2c7e1d2c4166574f2188fc193657c3674d68b70769207c1f32795093bc6b6"
+    },
+    "runtime/src/trace_continuity.py": {
+      "bytes": 7996,
+      "sha256": "43a5480aebba9e88bdf8f08ede8a2e4a9b01e462fc505965be24d2484751d698"
+    },
+    "runtime/src/trace_cue_extract.py": {
+      "bytes": 5980,
+      "sha256": "3c64dcfb92ad6507f40162d205d5d1603ccf47b784845bf244b8838a37c48660"
+    },
+    "runtime/src/trace_notes.py": {
+      "bytes": 52759,
+      "sha256": "2c491febc0acab23180721ae5018ca65fbf41dcdf3d651336d2abcfef99d857f"
+    },
+    "runtime/src/trace_protocol.py": {
+      "bytes": 15648,
+      "sha256": "772b4eca9ebca7f3e9c147e933be582ac39a0d0e441dab44ea702d0462c8d78f"
+    },
+    "runtime/src/vent_reopen.py": {
+      "bytes": 4955,
+      "sha256": "8e747abb83c2b7abb4290e742086e52171e798888e43a753c57cf90269c75956"
+    }
+  }
+}

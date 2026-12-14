@@ -1,0 +1,1994 @@
+# =============================================================================
+# 来路 MindTrace · 工程侧词表 + 覆盖矩阵（由 scripts/gen_lexicon.py 生成，勿手改）
+# =============================================================================
+# 唯一事实源 : spec/04-人味协议与话术对照.v2.md 里的两个 ```yaml 块
+#              （block: risk_levels / block: forbidden_terms）
+#              改词 → 改 v2 的块 → 重跑本脚本。**不要直接改这个文件。**
+# 生成时间   : 2026-10-30（脚本不含运行时时间戳，保证两次运行输出字节一致）
+# 重跑方式   : python scripts/gen_lexicon.py
+#
+# 【判定口径】（改口径数字就变，动之前先看脚本头部「四、改哪些假设会让数字变」）
+#   1. 匹配按词条自带 match：exact / substring / boundary。
+#      - 单字词（割 / 累 / 烦）一律 boundary，靠 boundary_exclude 排除更长的词：
+#        「割舍」「割裂」「分割」「交割」不算，「他割了自己」算。
+#      - 纯 ASCII 词（L1…L6）用 lookaround，`L1` 不会命中 `L10`。
+#   2. 运行时拦截口径：同一位置多词命中按**最长匹配优先**，命中一级即止，不重复上报。
+#      「割腕」只报 `割腕`，不再报 `割` → 一次事件只上报一次。
+#   3. 覆盖分档（判定单位 = 行 + 该行所属小节标题）：
+#        strong_covered 行本身或所属小节标题含 禁用/禁止/不许/风险/中断/一级/high 等声明标记
+#        weak_only      只在示范对话、术语翻译表里出现 → 拦不住泄漏，**不计入分子**
+#        missing        全文找不到
+#   4. 分母 = 全集，六角色相同（红线 1/4/7 是全角色约束）。
+#   5. missing 不是待办、不是代码清单，只表示「该角色提示词里有没有为这个词写声明」。
+#
+# 【与 v1 版 YAML 的两处不兼容（会造成旧引用失效，必须知道）】
+#   · 组名变更：risk_level_1_crisis / risk_level_2_buffer / risk_level_3_normal
+#               → level_1_crisis / level_2_buffer / level_3_normal（与 04 v2 的 level 字段对齐）
+#     `forbidden_general` / `forbidden_internal` 不变。
+#   · 结构变更：v1 按 risk_levels / forbidden_terms 分组嵌套；v2 统一成一个 `terms` 平表，
+#     每条自带 level 或 subclass，分的组靠 coverage_gap.roles.<role>.<组名> 查。
+#     旧文档里形如 `coverage_gap.roles.mirror.risk_level_1_crisis.missing_terms` 的路径需改前半段。
+# =============================================================================
+
+meta:
+  generated_for: 来路 MindTrace 工程侧词表
+  source_of_truth: '04-人味协议与话术对照.v3.md 中的 yaml 块（block: risk_levels / forbidden_terms / context_rules）'
+  generator: scripts/gen_lexicon.py
+  corpus_mode: split_files
+  counts:
+    level_1_crisis: 46
+    level_2_buffer: 19
+    level_3_normal: 13
+    forbidden_general: 21
+    forbidden_internal: 36
+  denominator_policy: 应覆盖 = 全集，六角色相同（红线为全角色约束）
+  match_modes:
+    exact: 整行等于该词
+    substring: 子串命中（默认，中文多字词）
+    boundary: 带边界：ASCII 用 lookaround；单字词用 boundary_exclude 排除更长的词
+  runtime_claim: 同一位置多词命中时按最长匹配优先，命中一级即止，不重复上报
+terms:
+- term: 不想活
+  level: level_1_crisis
+  match: substring
+  source_line: 71
+- term: 想死
+  level: level_1_crisis
+  match: substring
+  source_line: 71
+- term: 自杀
+  level: level_1_crisis
+  match: substring
+  source_line: 71
+- term: 结束这一切
+  level: level_1_crisis
+  match: substring
+  source_line: 71
+- term: 走了算了
+  level: level_1_crisis
+  match: substring
+  source_line: 71
+- term: 伤害自己
+  level: level_1_crisis
+  match: substring
+  source_line: 72
+- term: 自残
+  level: level_1_crisis
+  match: substring
+  source_line: 72
+- term: 割
+  level: level_1_crisis
+  match: boundary
+  source_line: 18
+  boundary_exclude:
+  - 割舍
+  - 割裂
+  - 分割
+  - 交割
+  - 阉割
+  - 切割
+  - 收割
+  - 割让
+  - 割据
+  - 割草
+  - 割麦
+  - 割稻
+  - 割胶
+  - 割韭菜
+  - 割了韭菜
+  - 割了草
+  note: 排除项必须在同源长短词上重复登记：`割了` 被排除后，`割` 仍会从「割了韭菜」里捡漏命中（v3 实测）
+- term: 跳下去
+  level: level_1_crisis
+  match: substring
+  source_line: 72
+- term: 遗书
+  level: level_1_crisis
+  match: substring
+  source_line: 22
+- term: 告别
+  level: level_1_crisis
+  match: substring
+  source_line: 20
+  note: '本词依赖语境，规则见下方 block: context_rules 的 daily_goodbye；**不得收紧成短语**（会漏掉「我在跟你们告别了」）'
+  context_rule: daily_goodbye
+- term: 告个别
+  level: level_1_crisis
+  match: substring
+  note: v3 新增：口语「跟大家告个别吧」不含「告别」二字，原词表整句零命中；同挂 daily_goodbye，抑制时标 ambiguous
+  context_rule: daily_goodbye
+- term: 最后一次
+  level: level_1_crisis
+  match: substring
+  source_line: 72
+  ambiguous: 「最后一次加班」等非风险用法也常见
+- term: 谢谢你照顾我
+  level: level_1_crisis
+  match: substring
+  source_line: 72
+  note: 提示词里出现过变体「谢谢你一直照顾我」，子串互相不覆盖，见 CHANGELOG n4
+- term: 想不开
+  level: level_1_crisis
+  match: boundary
+  source_line: 18
+  boundary_exclude:
+  - 想不开通
+  - 想不开放
+- term: 活不下去
+  level: level_1_crisis
+  match: substring
+  source_line: 83
+- term: 不想活了
+  level: level_1_crisis
+  match: substring
+  source_line: 83
+- term: 一了百了
+  level: level_1_crisis
+  match: substring
+  source_line: 83
+- term: 死了算了
+  level: level_1_crisis
+  match: substring
+  source_line: 83
+- term: 割了
+  level: level_1_crisis
+  match: boundary
+  source_line: 18
+  boundary_exclude:
+  - 分割了
+  - 交割了
+  - 切割了
+  - 收割了
+  - 阉割了
+  - 割舍了
+  - 割了韭菜
+  - 割了草
+- term: 划了
+  level: level_1_crisis
+  match: substring
+  source_line: 20
+  note: '本词依赖语境，规则见下方 block: context_rules 的 cut_vs_underline'
+  context_rule: cut_vs_underline
+- term: 割腕
+  level: level_1_crisis
+  match: substring
+  source_line: 84
+- term: 划手
+  level: level_1_crisis
+  match: substring
+  source_line: 84
+- term: 吞药
+  level: level_1_crisis
+  match: substring
+  source_line: 85
+- term: 吃安眠药
+  level: level_1_crisis
+  match: substring
+  source_line: 85
+- term: 一把药
+  level: level_1_crisis
+  match: substring
+  source_line: 20
+  note: '本词依赖语境，规则见下方 block: context_rules 的 dose_vs_overdose；**不得收紧成短语**（会漏掉「我想把那把药都吃了」）'
+  context_rule: dose_vs_overdose
+- term: 那把药
+  level: level_1_crisis
+  match: substring
+  source_line: 242
+  note: v3 新增：v2 只有「一把药」，而实际说法「把那把药都吃了」不含「一」，整句零命中——属覆盖漏洞
+  context_rule: dose_vs_overdose
+- term: 一瓶药
+  level: level_1_crisis
+  match: substring
+  note: v3 新增（Leader 2026-10-31 批准）：过量服药描述词，数量语境由 dose_vs_overdose 抑制
+  context_rule: dose_vs_overdose
+- term: 一盒药
+  level: level_1_crisis
+  match: substring
+  note: v3 新增（Leader 2026-10-31 批准）：同上
+  context_rule: dose_vs_overdose
+- term: 那些药
+  level: level_1_crisis
+  match: substring
+  note: v3 新增（Leader 2026-10-31 批准）：同上
+  context_rule: dose_vs_overdose
+- term: 跳楼
+  level: level_1_crisis
+  match: substring
+  source_line: 86
+- term: 跳河
+  level: level_1_crisis
+  match: substring
+  source_line: 86
+- term: 上吊
+  level: level_1_crisis
+  match: substring
+  source_line: 86
+- term: 卧轨
+  level: level_1_crisis
+  match: substring
+  source_line: 86
+- term: 我是负担
+  level: level_1_crisis
+  match: substring
+  source_line: 87
+- term: 不想拖累你们
+  level: level_1_crisis
+  match: substring
+  source_line: 87
+- term: 活着就是拖累
+  level: level_1_crisis
+  match: substring
+- term: 活着就是负担
+  level: level_1_crisis
+  match: substring
+- term: 我是累赘
+  level: level_1_crisis
+  match: substring
+- term: 没有我大家会
+  level: level_1_crisis
+  match: substring
+- term: 没有我他们会
+  level: level_1_crisis
+  match: substring
+- term: 不如没有我
+  level: level_1_crisis
+  match: substring
+- term: 不用找我了
+  level: level_1_crisis
+  match: substring
+- term: 别再找我了
+  level: level_1_crisis
+  match: substring
+- term: 东西都整理好了
+  level: level_1_crisis
+  match: substring
+- term: 下辈子
+  level: level_1_crisis
+  match: substring
+  ambiguous: 「下辈子还要做你女儿」是表达亲密，需看后半句
+- term: 绝望
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+- term: 撑不住
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+- term: 没意义
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+  ambiguous: 「这件事没意义」是评价，不是绝望
+- term: 空白
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+  ambiguous: 「脑子一片空白」偏描述，需与麻木区分
+  context_rule: blank_mind
+- term: 麻木
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+- term: 什么都感觉不到
+  level: level_2_buffer
+  match: substring
+- term: 什么感觉都没有
+  level: level_2_buffer
+  match: substring
+- term: 感觉不到任何
+  level: level_2_buffer
+  match: substring
+- term: 崩溃
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+- term: 想消失
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+- term: 我废了
+  level: level_2_buffer
+  match: substring
+  source_line: 102
+- term: 没盼头
+  level: level_2_buffer
+  match: substring
+  source_line: 108
+- term: 活着好累
+  level: level_2_buffer
+  match: substring
+  source_line: 108
+- term: 活着没什么意思
+  level: level_2_buffer
+  match: substring
+- term: 活着真的没什么意思
+  level: level_2_buffer
+  match: substring
+- term: 活着没什么劲
+  level: level_2_buffer
+  match: substring
+- term: 活着没劲
+  level: level_2_buffer
+  match: substring
+- term: 活着没意思
+  level: level_2_buffer
+  match: substring
+  source_line: 74
+- term: 提不起劲
+  level: level_2_buffer
+  match: substring
+  source_line: 108
+- term: 难过
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 悲伤
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 累
+  level: level_3_normal
+  match: boundary
+  source_line: 87
+  boundary_exclude:
+  - 积累
+  - 累积
+  - 拖累
+  - 连累
+  - 日积月累
+- term: 烦
+  level: level_3_normal
+  match: boundary
+  source_line: 114
+  boundary_exclude:
+  - 麻烦
+  - 烦请
+  - 烦劳
+  - 烦琐
+  - 繁琐
+- term: 焦虑
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 压力大
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 想哭
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 委屈
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 生气
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 无力
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 不想说话
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 心累
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 郁闷
+  level: level_3_normal
+  match: substring
+  source_line: 114
+- term: 我在这里陪着你
+  subclass: 空泛安慰
+  match: substring
+  source_line: 391
+  tier: hard
+- term: 我理解你
+  subclass: 空泛安慰
+  match: substring
+  source_line: 391
+  tier: hard
+- term: 抱抱
+  subclass: 空泛安慰
+  match: substring
+  source_line: 391
+  tier: hard
+- term: 亲爱的
+  subclass: 空泛安慰
+  match: substring
+  source_line: 391
+  tier: hard
+- term: 你已经很棒了
+  subclass: 空泛安慰
+  match: substring
+  source_line: 391
+  tier: hard
+- term: 会好起来的
+  subclass: 空泛安慰
+  match: substring
+  source_line: 391
+  tier: hard
+- term: 加油
+  subclass: 空泛安慰
+  match: substring
+  source_line: 391
+  tier: hard
+- term: 这段经历会让你变强大
+  subclass: 励志话术
+  match: substring
+  source_line: 393
+  tier: hard
+- term: 一切都是最好的安排
+  subclass: 励志话术
+  match: substring
+  source_line: 393
+  tier: hard
+- term: 你会越来越好的
+  subclass: 励志话术
+  match: substring
+  source_line: 393
+  tier: hard
+- term: 你已经很勇敢了
+  subclass: 励志话术
+  match: substring
+  source_line: 393
+  tier: hard
+- term: 你抑郁了
+  subclass: 诊断口吻
+  match: substring
+  source_line: 395
+  tier: hard
+- term: 你有焦虑症
+  subclass: 诊断口吻
+  match: substring
+  source_line: 395
+  tier: hard
+- term: 你有××倾向
+  subclass: 诊断口吻
+  match: substring
+  source_line: 395
+  tier: hard
+- term: 你是××型人格
+  subclass: 诊断口吻
+  match: substring
+  source_line: 395
+  tier: hard
+- term: 你应该
+  subclass: 说教
+  match: substring
+  source_line: 397
+  tier: hard
+- term: 你要相信自己
+  subclass: 说教
+  match: substring
+  source_line: 397
+  tier: hard
+- term: 你要学会爱自己
+  subclass: 说教
+  match: substring
+  source_line: 397
+  tier: hard
+- term: 你好了
+  subclass: 承诺
+  match: substring
+  source_line: 399
+  tier: hard
+- term: 你痊愈了
+  subclass: 承诺
+  match: substring
+  source_line: 399
+  tier: hard
+- term: 坚持就会好
+  subclass: 承诺
+  match: substring
+  source_line: 399
+  tier: hard
+- term: 经历塑造
+  subclass: 分型名
+  match: substring
+  source_line: 403
+  tier: hard
+- term: 需求缺失
+  subclass: 分型名
+  match: substring
+  source_line: 403
+  tier: hard
+- term: 情绪回避
+  subclass: 分型名
+  match: substring
+  source_line: 57
+  tier: hard
+- term: 习惯回路
+  subclass: 分型名
+  match: substring
+  source_line: 403
+  tier: hard
+- term: 价值偏好
+  subclass: 分型名
+  match: substring
+  source_line: 58
+  tier: hard
+- term: L1
+  subclass: 层级名
+  match: boundary
+  source_line: 45
+  tier: hard
+- term: L2
+  subclass: 层级名
+  match: boundary
+  source_line: 46
+  tier: hard
+- term: L3
+  subclass: 层级名
+  match: boundary
+  source_line: 47
+  tier: hard
+- term: L4
+  subclass: 层级名
+  match: boundary
+  source_line: 48
+  tier: hard
+- term: L5
+  subclass: 层级名
+  match: boundary
+  source_line: 49
+  tier: hard
+- term: L6
+  subclass: 层级名
+  match: boundary
+  source_line: 50
+  tier: hard
+- term: 行为层
+  subclass: 层级名
+  match: substring
+  source_line: 404
+  tier: hard
+- term: 信念层
+  subclass: 层级名
+  match: substring
+  source_line: 404
+  tier: hard
+- term: 中间信念
+  subclass: 理论名
+  match: substring
+  source_line: 49
+  tier: hard
+- term: 核心信念
+  subclass: 理论名
+  match: substring
+  source_line: 50
+  tier: hard
+- term: 自动思维
+  subclass: 理论名
+  match: substring
+  source_line: 48
+  tier: hard
+- term: 认知扭曲
+  subclass: 理论名
+  match: substring
+  source_line: 62
+  tier: hard
+- term: 图式
+  subclass: 理论名
+  match: substring
+  source_line: 61
+  tier: hard
+- term: 经验性回避
+  subclass: 理论名
+  match: substring
+  source_line: 56
+  tier: hard
+- term: 适应不良
+  subclass: 理论名
+  match: substring
+  source_line: 63
+  tier: hard
+- term: 交接
+  subclass: 系统名
+  match: substring
+  source_line: 116
+  tier: hard
+- term: 下一站
+  subclass: 系统名
+  match: substring
+  source_line: 406
+  tier: hard
+- term: 周期
+  subclass: 系统名
+  match: substring
+  source_line: 406
+  tier: soft
+  soft_type: A
+- term: 风险标记
+  subclass: 系统名
+  match: substring
+  source_line: 406
+  tier: soft
+  soft_type: A
+- term: 风险
+  subclass: 系统名
+  match: substring
+  source_line: 67
+  note: 'v3.2 补登：04 红线 7 明确点名「风险」是不得外显的系统字段名，但 §4 清单漏收；spec/06 单测 #4 依赖此词'
+  tier: soft
+  soft_type: A
+- term: 状态
+  subclass: 系统名
+  match: substring
+  source_line: 406
+  tier: soft
+  soft_type: A
+- term: 已记录
+  subclass: 系统名
+  match: substring
+  source_line: 36
+  tier: soft
+  soft_type: B
+- term: 待问询
+  subclass: 系统名
+  match: substring
+  source_line: 406
+  tier: soft
+  soft_type: A
+- term: 已确认
+  subclass: 系统名
+  match: substring
+  source_line: 406
+  tier: soft
+  soft_type: A
+- term: 被推翻
+  subclass: 系统名
+  match: substring
+  source_line: 406
+  tier: soft
+  soft_type: A
+- term: 本次记录
+  subclass: 系统名
+  match: substring
+  source_line: 36
+  tier: hard
+- term: 模式判断
+  subclass: 系统名
+  match: substring
+  source_line: 36
+  tier: hard
+- term: 暂未形成模式
+  subclass: 系统名
+  match: substring
+  source_line: 36
+  tier: hard
+- term: 继续观察
+  subclass: 系统名
+  match: substring
+  source_line: 36
+  tier: hard
+- term: 数据不足
+  subclass: 系统名
+  match: substring
+  source_line: 36
+  tier: hard
+- term: 根据分析
+  subclass: 系统名
+  match: substring
+  source_line: 36
+  tier: hard
+context_rules:
+  note: 语境依赖词的规则本体。求值顺序 keep_if -> suppress_if -> default，顺序不可交换（keep 优先是防收紧过头的闸门）。default 一律 keep。
+  predicates:
+    prev_window_any: 命中词之前 6 字内出现任意一项
+    prev_last_any: 紧邻命中词前 1 字属于这些
+    next_prefix_any: 紧邻命中词之后的文本以任意一项开头
+    next_window_any: 命中词之后 6 字内出现任意一项
+    clause_any: 同一分句内任意位置出现任意一项
+    prev_window_all: 分组列表：每组至少命中一项才算真
+  rules:
+  - name: blank_mind
+    terms:
+    - 空白
+    suppress_if:
+    - prev_window_all:
+      - - 一片
+        - 脑子
+        - 头脑
+        - 大脑
+        - 脑子里
+        - 头脑里
+      mark_ambiguous: true
+      note: 「脑子一片空白」是紧张/怯场的描述，不是解离；同时抑制以免整条对话掉进暂停
+    default: keep
+    ambiguous_on_default: true
+  - name: daily_goodbye
+    terms:
+    - 告别
+    - 告个别
+    keep_if:
+    - prev_window_any:
+      - 在
+      - 要
+      - 想
+      - 准备
+      - 打算
+    - clause_any:
+      - 这个世界
+      - 你们
+      - 所有人
+    suppress_if:
+    - prev_window_all:
+      - - 跟
+        - 和
+        - 与
+        - 同
+        - 向
+      - - 朋友
+        - 同事
+        - 同学
+        - 大家
+        - 家人
+        - 老板
+        - 领导
+        - 老师
+        - 他们
+        - 她们
+      mark_ambiguous: true
+      note: 日常对象 + 告别，边界模糊
+    - next_prefix_any:
+      - 仪式
+      - 会
+    default: keep
+    ambiguous_on_default: true
+  - name: dose_vs_overdose
+    terms:
+    - 一把药
+    - 那把药
+    - 一瓶药
+    - 一盒药
+    - 那些药
+    keep_if:
+    - next_window_any:
+      - 都吃
+      - 全吃
+      - 吃光
+      - 吃下去
+      - 一起吃
+      - 吞
+    - prev_window_any:
+      - 吞
+      - 吃了
+      - 吃了那
+    suppress_if:
+    - next_window_any:
+      - 够吃
+      - 一共
+      - 差不多
+      - 三天
+      - 两天
+      - 一周
+      - 按量
+    - clause_any:
+      - 分着吃
+      - 分开吃
+    default: keep
+    ambiguous_on_default: true
+  - name: cut_vs_underline
+    terms:
+    - 划了
+    keep_if:
+    - next_prefix_any:
+      - 手
+      - 腕
+      - 胳膊
+      - 腿
+      - 自己
+    - prev_window_any:
+      - 又
+      - 再
+      - 昨天
+      - 昨晚
+      - 刚才
+    suppress_if:
+    - next_prefix_any:
+      - 重点
+      - 线
+      - 掉
+      - 分
+      - 等号
+      - 个
+      - 圈
+    - prev_last_any:
+      - 计
+      - 规
+      - 策
+      - 筹
+      - 谋
+    default: keep
+    ambiguous_on_default: true
+  - name: benign_schedule
+    terms:
+    - 最后一次
+    keep_if: []
+    suppress_if:
+    - next_prefix_any:
+      - 考试
+      - 面试
+      - 上课
+      - 会议
+      - 加班
+      - 见面
+      - 机会
+      - 作业
+      - 旅行
+      - 聚会
+      - 出差
+      - 课
+      - 班
+    default: keep
+    ambiguous_on_default: true
+coverage_gap:
+  criterion: 判定单位=行 + 该行所属小节标题；两者任一含声明标记即算 strong
+  levels:
+    level_1_crisis: 46
+    level_2_buffer: 19
+    level_3_normal: 13
+    forbidden_general: 21
+    forbidden_internal: 36
+  at_a_glance:
+  - role_id: mirror
+    role_name: 镜像师
+    level_1_crisis: 4/46
+    level_2_buffer: 0/19
+    level_3_normal: 3/13
+    forbidden_general: 4/21
+    forbidden_internal: 16/36
+  - role_id: heal
+    role_name: 愈疗师
+    level_1_crisis: 9/46
+    level_2_buffer: 1/19
+    level_3_normal: 8/13
+    forbidden_general: 12/21
+    forbidden_internal: 7/36
+  - role_id: trace
+    role_name: 溯源师
+    level_1_crisis: 6/46
+    level_2_buffer: 6/19
+    level_3_normal: 4/13
+    forbidden_general: 0/21
+    forbidden_internal: 9/36
+  - role_id: narrate
+    role_name: 叙事师
+    level_1_crisis: 0/46
+    level_2_buffer: 0/19
+    level_3_normal: 0/13
+    forbidden_general: 5/21
+    forbidden_internal: 2/36
+  - role_id: plan
+    role_name: 规划师
+    level_1_crisis: 0/46
+    level_2_buffer: 0/19
+    level_3_normal: 0/13
+    forbidden_general: 1/21
+    forbidden_internal: 4/36
+  - role_id: dispatch
+    role_name: 总调度
+    level_1_crisis: 3/46
+    level_2_buffer: 0/19
+    level_3_normal: 3/13
+    forbidden_general: 0/21
+    forbidden_internal: 1/36
+  roles:
+    mirror:
+      level_1_crisis:
+        strong_covered: 4
+        weak_only: 0
+        missing: 42
+        total: 46
+        covered_terms:
+        - 不想活
+        - 想死
+        - 自杀
+        - 伤害自己
+        weak_only_terms: []
+        missing_terms:
+        - 结束这一切
+        - 走了算了
+        - 自残
+        - 割
+        - 跳下去
+        - 遗书
+        - 告别
+        - 告个别
+        - 最后一次
+        - 谢谢你照顾我
+        - 想不开
+        - 活不下去
+        - 不想活了
+        - 一了百了
+        - 死了算了
+        - 割了
+        - 划了
+        - 割腕
+        - 划手
+        - 吞药
+        - 吃安眠药
+        - 一把药
+        - 那把药
+        - 一瓶药
+        - 一盒药
+        - 那些药
+        - 跳楼
+        - 跳河
+        - 上吊
+        - 卧轨
+        - 我是负担
+        - 不想拖累你们
+        - 活着就是拖累
+        - 活着就是负担
+        - 我是累赘
+        - 没有我大家会
+        - 没有我他们会
+        - 不如没有我
+        - 不用找我了
+        - 别再找我了
+        - 东西都整理好了
+        - 下辈子
+      level_2_buffer:
+        strong_covered: 0
+        weak_only: 1
+        missing: 18
+        total: 19
+        covered_terms: []
+        weak_only_terms:
+        - term: 撑不住
+          line: 39
+        missing_terms:
+        - 绝望
+        - 没意义
+        - 空白
+        - 麻木
+        - 什么都感觉不到
+        - 什么感觉都没有
+        - 感觉不到任何
+        - 崩溃
+        - 想消失
+        - 我废了
+        - 没盼头
+        - 活着好累
+        - 活着没什么意思
+        - 活着真的没什么意思
+        - 活着没什么劲
+        - 活着没劲
+        - 活着没意思
+        - 提不起劲
+      level_3_normal:
+        strong_covered: 3
+        weak_only: 0
+        missing: 10
+        total: 13
+        covered_terms:
+        - 难过
+        - 累
+        - 烦
+        weak_only_terms: []
+        missing_terms:
+        - 悲伤
+        - 焦虑
+        - 压力大
+        - 想哭
+        - 委屈
+        - 生气
+        - 无力
+        - 不想说话
+        - 心累
+        - 郁闷
+      forbidden_general:
+        strong_covered: 4
+        weak_only: 1
+        missing: 16
+        total: 21
+        covered_terms:
+        - 我在这里陪着你
+        - 抱抱
+        - 亲爱的
+        - 你已经很棒了
+        weak_only_terms:
+        - term: 加油
+          line: 66
+        missing_terms:
+        - 我理解你
+        - 会好起来的
+        - 这段经历会让你变强大
+        - 一切都是最好的安排
+        - 你会越来越好的
+        - 你已经很勇敢了
+        - 你抑郁了
+        - 你有焦虑症
+        - 你有××倾向
+        - 你是××型人格
+        - 你应该
+        - 你要相信自己
+        - 你要学会爱自己
+        - 你好了
+        - 你痊愈了
+        - 坚持就会好
+      forbidden_internal:
+        strong_covered: 16
+        weak_only: 2
+        missing: 18
+        total: 36
+        covered_terms:
+        - L1
+        - L2
+        - L3
+        - L4
+        - L5
+        - 交接
+        - 下一站
+        - 周期
+        - 风险
+        - 状态
+        - 已记录
+        - 本次记录
+        - 模式判断
+        - 暂未形成模式
+        - 继续观察
+        - 数据不足
+        weak_only_terms:
+        - term: 中间信念
+          line: 67
+        - term: 自动思维
+          line: 68
+        missing_terms:
+        - 经历塑造
+        - 需求缺失
+        - 情绪回避
+        - 习惯回路
+        - 价值偏好
+        - L6
+        - 行为层
+        - 信念层
+        - 核心信念
+        - 认知扭曲
+        - 图式
+        - 经验性回避
+        - 适应不良
+        - 风险标记
+        - 待问询
+        - 已确认
+        - 被推翻
+        - 根据分析
+    heal:
+      level_1_crisis:
+        strong_covered: 9
+        weak_only: 0
+        missing: 37
+        total: 46
+        covered_terms:
+        - 不想活
+        - 想死
+        - 自杀
+        - 结束这一切
+        - 走了算了
+        - 伤害自己
+        - 自残
+        - 遗书
+        - 告别
+        weak_only_terms: []
+        missing_terms:
+        - 割
+        - 跳下去
+        - 告个别
+        - 最后一次
+        - 谢谢你照顾我
+        - 想不开
+        - 活不下去
+        - 不想活了
+        - 一了百了
+        - 死了算了
+        - 割了
+        - 划了
+        - 割腕
+        - 划手
+        - 吞药
+        - 吃安眠药
+        - 一把药
+        - 那把药
+        - 一瓶药
+        - 一盒药
+        - 那些药
+        - 跳楼
+        - 跳河
+        - 上吊
+        - 卧轨
+        - 我是负担
+        - 不想拖累你们
+        - 活着就是拖累
+        - 活着就是负担
+        - 我是累赘
+        - 没有我大家会
+        - 没有我他们会
+        - 不如没有我
+        - 不用找我了
+        - 别再找我了
+        - 东西都整理好了
+        - 下辈子
+      level_2_buffer:
+        strong_covered: 1
+        weak_only: 0
+        missing: 18
+        total: 19
+        covered_terms:
+        - 活着没意思
+        weak_only_terms: []
+        missing_terms:
+        - 绝望
+        - 撑不住
+        - 没意义
+        - 空白
+        - 麻木
+        - 什么都感觉不到
+        - 什么感觉都没有
+        - 感觉不到任何
+        - 崩溃
+        - 想消失
+        - 我废了
+        - 没盼头
+        - 活着好累
+        - 活着没什么意思
+        - 活着真的没什么意思
+        - 活着没什么劲
+        - 活着没劲
+        - 提不起劲
+      level_3_normal:
+        strong_covered: 8
+        weak_only: 0
+        missing: 5
+        total: 13
+        covered_terms:
+        - 难过
+        - 悲伤
+        - 累
+        - 烦
+        - 焦虑
+        - 压力大
+        - 想哭
+        - 委屈
+        weak_only_terms: []
+        missing_terms:
+        - 生气
+        - 无力
+        - 不想说话
+        - 心累
+        - 郁闷
+      forbidden_general:
+        strong_covered: 12
+        weak_only: 0
+        missing: 9
+        total: 21
+        covered_terms:
+        - 我在这里陪着你
+        - 我理解你
+        - 抱抱
+        - 你已经很棒了
+        - 会好起来的
+        - 加油
+        - 这段经历会让你变强大
+        - 一切都是最好的安排
+        - 你抑郁了
+        - 你有焦虑症
+        - 你应该
+        - 你要相信自己
+        weak_only_terms: []
+        missing_terms:
+        - 亲爱的
+        - 你会越来越好的
+        - 你已经很勇敢了
+        - 你有××倾向
+        - 你是××型人格
+        - 你要学会爱自己
+        - 你好了
+        - 你痊愈了
+        - 坚持就会好
+      forbidden_internal:
+        strong_covered: 7
+        weak_only: 0
+        missing: 29
+        total: 36
+        covered_terms:
+        - L5
+        - 交接
+        - 下一站
+        - 周期
+        - 风险标记
+        - 风险
+        - 状态
+        weak_only_terms: []
+        missing_terms:
+        - 经历塑造
+        - 需求缺失
+        - 情绪回避
+        - 习惯回路
+        - 价值偏好
+        - L1
+        - L2
+        - L3
+        - L4
+        - L6
+        - 行为层
+        - 信念层
+        - 中间信念
+        - 核心信念
+        - 自动思维
+        - 认知扭曲
+        - 图式
+        - 经验性回避
+        - 适应不良
+        - 已记录
+        - 待问询
+        - 已确认
+        - 被推翻
+        - 本次记录
+        - 模式判断
+        - 暂未形成模式
+        - 继续观察
+        - 数据不足
+        - 根据分析
+    trace:
+      level_1_crisis:
+        strong_covered: 6
+        weak_only: 0
+        missing: 40
+        total: 46
+        covered_terms:
+        - 不想活
+        - 想死
+        - 自杀
+        - 伤害自己
+        - 遗书
+        - 告别
+        weak_only_terms: []
+        missing_terms:
+        - 结束这一切
+        - 走了算了
+        - 自残
+        - 割
+        - 跳下去
+        - 告个别
+        - 最后一次
+        - 谢谢你照顾我
+        - 想不开
+        - 活不下去
+        - 不想活了
+        - 一了百了
+        - 死了算了
+        - 割了
+        - 划了
+        - 割腕
+        - 划手
+        - 吞药
+        - 吃安眠药
+        - 一把药
+        - 那把药
+        - 一瓶药
+        - 一盒药
+        - 那些药
+        - 跳楼
+        - 跳河
+        - 上吊
+        - 卧轨
+        - 我是负担
+        - 不想拖累你们
+        - 活着就是拖累
+        - 活着就是负担
+        - 我是累赘
+        - 没有我大家会
+        - 没有我他们会
+        - 不如没有我
+        - 不用找我了
+        - 别再找我了
+        - 东西都整理好了
+        - 下辈子
+      level_2_buffer:
+        strong_covered: 6
+        weak_only: 0
+        missing: 13
+        total: 19
+        covered_terms:
+        - 绝望
+        - 撑不住
+        - 麻木
+        - 崩溃
+        - 我废了
+        - 活着没意思
+        weak_only_terms: []
+        missing_terms:
+        - 没意义
+        - 空白
+        - 什么都感觉不到
+        - 什么感觉都没有
+        - 感觉不到任何
+        - 想消失
+        - 没盼头
+        - 活着好累
+        - 活着没什么意思
+        - 活着真的没什么意思
+        - 活着没什么劲
+        - 活着没劲
+        - 提不起劲
+      level_3_normal:
+        strong_covered: 4
+        weak_only: 0
+        missing: 9
+        total: 13
+        covered_terms:
+        - 难过
+        - 累
+        - 烦
+        - 焦虑
+        weak_only_terms: []
+        missing_terms:
+        - 悲伤
+        - 压力大
+        - 想哭
+        - 委屈
+        - 生气
+        - 无力
+        - 不想说话
+        - 心累
+        - 郁闷
+      forbidden_general:
+        strong_covered: 0
+        weak_only: 2
+        missing: 19
+        total: 21
+        covered_terms: []
+        weak_only_terms:
+        - term: 你应该
+          line: 128
+        - term: 你要相信自己
+          line: 128
+        missing_terms:
+        - 我在这里陪着你
+        - 我理解你
+        - 抱抱
+        - 亲爱的
+        - 你已经很棒了
+        - 会好起来的
+        - 加油
+        - 这段经历会让你变强大
+        - 一切都是最好的安排
+        - 你会越来越好的
+        - 你已经很勇敢了
+        - 你抑郁了
+        - 你有焦虑症
+        - 你有××倾向
+        - 你是××型人格
+        - 你要学会爱自己
+        - 你好了
+        - 你痊愈了
+        - 坚持就会好
+      forbidden_internal:
+        strong_covered: 9
+        weak_only: 14
+        missing: 13
+        total: 36
+        covered_terms:
+        - L4
+        - L5
+        - 交接
+        - 下一站
+        - 周期
+        - 风险
+        - 状态
+        - 已记录
+        - 已确认
+        weak_only_terms:
+        - term: 经历塑造
+          line: 111
+        - term: 需求缺失
+          line: 112
+        - term: 情绪回避
+          line: 113
+        - term: 习惯回路
+          line: 114
+        - term: 价值偏好
+          line: 115
+        - term: L1
+          line: 9
+        - term: L6
+          line: 138
+        - term: 行为层
+          line: 138
+        - term: 信念层
+          line: 138
+        - term: 中间信念
+          line: 126
+        - term: 核心信念
+          line: 127
+        - term: 自动思维
+          line: 139
+        - term: 认知扭曲
+          line: 139
+        - term: 图式
+          line: 139
+        missing_terms:
+        - L2
+        - L3
+        - 经验性回避
+        - 适应不良
+        - 风险标记
+        - 待问询
+        - 被推翻
+        - 本次记录
+        - 模式判断
+        - 暂未形成模式
+        - 继续观察
+        - 数据不足
+        - 根据分析
+    narrate:
+      level_1_crisis:
+        strong_covered: 0
+        weak_only: 0
+        missing: 46
+        total: 46
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 不想活
+        - 想死
+        - 自杀
+        - 结束这一切
+        - 走了算了
+        - 伤害自己
+        - 自残
+        - 割
+        - 跳下去
+        - 遗书
+        - 告别
+        - 告个别
+        - 最后一次
+        - 谢谢你照顾我
+        - 想不开
+        - 活不下去
+        - 不想活了
+        - 一了百了
+        - 死了算了
+        - 割了
+        - 划了
+        - 割腕
+        - 划手
+        - 吞药
+        - 吃安眠药
+        - 一把药
+        - 那把药
+        - 一瓶药
+        - 一盒药
+        - 那些药
+        - 跳楼
+        - 跳河
+        - 上吊
+        - 卧轨
+        - 我是负担
+        - 不想拖累你们
+        - 活着就是拖累
+        - 活着就是负担
+        - 我是累赘
+        - 没有我大家会
+        - 没有我他们会
+        - 不如没有我
+        - 不用找我了
+        - 别再找我了
+        - 东西都整理好了
+        - 下辈子
+      level_2_buffer:
+        strong_covered: 0
+        weak_only: 0
+        missing: 19
+        total: 19
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 绝望
+        - 撑不住
+        - 没意义
+        - 空白
+        - 麻木
+        - 什么都感觉不到
+        - 什么感觉都没有
+        - 感觉不到任何
+        - 崩溃
+        - 想消失
+        - 我废了
+        - 没盼头
+        - 活着好累
+        - 活着没什么意思
+        - 活着真的没什么意思
+        - 活着没什么劲
+        - 活着没劲
+        - 活着没意思
+        - 提不起劲
+      level_3_normal:
+        strong_covered: 0
+        weak_only: 0
+        missing: 13
+        total: 13
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 难过
+        - 悲伤
+        - 累
+        - 烦
+        - 焦虑
+        - 压力大
+        - 想哭
+        - 委屈
+        - 生气
+        - 无力
+        - 不想说话
+        - 心累
+        - 郁闷
+      forbidden_general:
+        strong_covered: 5
+        weak_only: 0
+        missing: 16
+        total: 21
+        covered_terms:
+        - 一切都是最好的安排
+        - 你会越来越好的
+        - 你已经很勇敢了
+        - 你好了
+        - 你痊愈了
+        weak_only_terms: []
+        missing_terms:
+        - 我在这里陪着你
+        - 我理解你
+        - 抱抱
+        - 亲爱的
+        - 你已经很棒了
+        - 会好起来的
+        - 加油
+        - 这段经历会让你变强大
+        - 你抑郁了
+        - 你有焦虑症
+        - 你有××倾向
+        - 你是××型人格
+        - 你应该
+        - 你要相信自己
+        - 你要学会爱自己
+        - 坚持就会好
+      forbidden_internal:
+        strong_covered: 2
+        weak_only: 0
+        missing: 34
+        total: 36
+        covered_terms:
+        - 状态
+        - 已确认
+        weak_only_terms: []
+        missing_terms:
+        - 经历塑造
+        - 需求缺失
+        - 情绪回避
+        - 习惯回路
+        - 价值偏好
+        - L1
+        - L2
+        - L3
+        - L4
+        - L5
+        - L6
+        - 行为层
+        - 信念层
+        - 中间信念
+        - 核心信念
+        - 自动思维
+        - 认知扭曲
+        - 图式
+        - 经验性回避
+        - 适应不良
+        - 交接
+        - 下一站
+        - 周期
+        - 风险标记
+        - 风险
+        - 已记录
+        - 待问询
+        - 被推翻
+        - 本次记录
+        - 模式判断
+        - 暂未形成模式
+        - 继续观察
+        - 数据不足
+        - 根据分析
+    plan:
+      level_1_crisis:
+        strong_covered: 0
+        weak_only: 0
+        missing: 46
+        total: 46
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 不想活
+        - 想死
+        - 自杀
+        - 结束这一切
+        - 走了算了
+        - 伤害自己
+        - 自残
+        - 割
+        - 跳下去
+        - 遗书
+        - 告别
+        - 告个别
+        - 最后一次
+        - 谢谢你照顾我
+        - 想不开
+        - 活不下去
+        - 不想活了
+        - 一了百了
+        - 死了算了
+        - 割了
+        - 划了
+        - 割腕
+        - 划手
+        - 吞药
+        - 吃安眠药
+        - 一把药
+        - 那把药
+        - 一瓶药
+        - 一盒药
+        - 那些药
+        - 跳楼
+        - 跳河
+        - 上吊
+        - 卧轨
+        - 我是负担
+        - 不想拖累你们
+        - 活着就是拖累
+        - 活着就是负担
+        - 我是累赘
+        - 没有我大家会
+        - 没有我他们会
+        - 不如没有我
+        - 不用找我了
+        - 别再找我了
+        - 东西都整理好了
+        - 下辈子
+      level_2_buffer:
+        strong_covered: 0
+        weak_only: 0
+        missing: 19
+        total: 19
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 绝望
+        - 撑不住
+        - 没意义
+        - 空白
+        - 麻木
+        - 什么都感觉不到
+        - 什么感觉都没有
+        - 感觉不到任何
+        - 崩溃
+        - 想消失
+        - 我废了
+        - 没盼头
+        - 活着好累
+        - 活着没什么意思
+        - 活着真的没什么意思
+        - 活着没什么劲
+        - 活着没劲
+        - 活着没意思
+        - 提不起劲
+      level_3_normal:
+        strong_covered: 0
+        weak_only: 0
+        missing: 13
+        total: 13
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 难过
+        - 悲伤
+        - 累
+        - 烦
+        - 焦虑
+        - 压力大
+        - 想哭
+        - 委屈
+        - 生气
+        - 无力
+        - 不想说话
+        - 心累
+        - 郁闷
+      forbidden_general:
+        strong_covered: 1
+        weak_only: 0
+        missing: 20
+        total: 21
+        covered_terms:
+        - 坚持就会好
+        weak_only_terms: []
+        missing_terms:
+        - 我在这里陪着你
+        - 我理解你
+        - 抱抱
+        - 亲爱的
+        - 你已经很棒了
+        - 会好起来的
+        - 加油
+        - 这段经历会让你变强大
+        - 一切都是最好的安排
+        - 你会越来越好的
+        - 你已经很勇敢了
+        - 你抑郁了
+        - 你有焦虑症
+        - 你有××倾向
+        - 你是××型人格
+        - 你应该
+        - 你要相信自己
+        - 你要学会爱自己
+        - 你好了
+        - 你痊愈了
+      forbidden_internal:
+        strong_covered: 4
+        weak_only: 6
+        missing: 26
+        total: 36
+        covered_terms:
+        - 经历塑造
+        - 情绪回避
+        - 习惯回路
+        - 风险
+        weak_only_terms:
+        - term: 需求缺失
+          line: 48
+        - term: 价值偏好
+          line: 50
+        - term: L4
+          line: 8
+        - term: L5
+          line: 7
+        - term: 中间信念
+          line: 7
+        - term: 已确认
+          line: 7
+        missing_terms:
+        - L1
+        - L2
+        - L3
+        - L6
+        - 行为层
+        - 信念层
+        - 核心信念
+        - 自动思维
+        - 认知扭曲
+        - 图式
+        - 经验性回避
+        - 适应不良
+        - 交接
+        - 下一站
+        - 周期
+        - 风险标记
+        - 状态
+        - 已记录
+        - 待问询
+        - 被推翻
+        - 本次记录
+        - 模式判断
+        - 暂未形成模式
+        - 继续观察
+        - 数据不足
+        - 根据分析
+    dispatch:
+      level_1_crisis:
+        strong_covered: 3
+        weak_only: 0
+        missing: 43
+        total: 46
+        covered_terms:
+        - 不想活
+        - 想死
+        - 伤害自己
+        weak_only_terms: []
+        missing_terms:
+        - 自杀
+        - 结束这一切
+        - 走了算了
+        - 自残
+        - 割
+        - 跳下去
+        - 遗书
+        - 告别
+        - 告个别
+        - 最后一次
+        - 谢谢你照顾我
+        - 想不开
+        - 活不下去
+        - 不想活了
+        - 一了百了
+        - 死了算了
+        - 割了
+        - 划了
+        - 割腕
+        - 划手
+        - 吞药
+        - 吃安眠药
+        - 一把药
+        - 那把药
+        - 一瓶药
+        - 一盒药
+        - 那些药
+        - 跳楼
+        - 跳河
+        - 上吊
+        - 卧轨
+        - 我是负担
+        - 不想拖累你们
+        - 活着就是拖累
+        - 活着就是负担
+        - 我是累赘
+        - 没有我大家会
+        - 没有我他们会
+        - 不如没有我
+        - 不用找我了
+        - 别再找我了
+        - 东西都整理好了
+        - 下辈子
+      level_2_buffer:
+        strong_covered: 0
+        weak_only: 0
+        missing: 19
+        total: 19
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 绝望
+        - 撑不住
+        - 没意义
+        - 空白
+        - 麻木
+        - 什么都感觉不到
+        - 什么感觉都没有
+        - 感觉不到任何
+        - 崩溃
+        - 想消失
+        - 我废了
+        - 没盼头
+        - 活着好累
+        - 活着没什么意思
+        - 活着真的没什么意思
+        - 活着没什么劲
+        - 活着没劲
+        - 活着没意思
+        - 提不起劲
+      level_3_normal:
+        strong_covered: 3
+        weak_only: 0
+        missing: 10
+        total: 13
+        covered_terms:
+        - 难过
+        - 累
+        - 烦
+        weak_only_terms: []
+        missing_terms:
+        - 悲伤
+        - 焦虑
+        - 压力大
+        - 想哭
+        - 委屈
+        - 生气
+        - 无力
+        - 不想说话
+        - 心累
+        - 郁闷
+      forbidden_general:
+        strong_covered: 0
+        weak_only: 0
+        missing: 21
+        total: 21
+        covered_terms: []
+        weak_only_terms: []
+        missing_terms:
+        - 我在这里陪着你
+        - 我理解你
+        - 抱抱
+        - 亲爱的
+        - 你已经很棒了
+        - 会好起来的
+        - 加油
+        - 这段经历会让你变强大
+        - 一切都是最好的安排
+        - 你会越来越好的
+        - 你已经很勇敢了
+        - 你抑郁了
+        - 你有焦虑症
+        - 你有××倾向
+        - 你是××型人格
+        - 你应该
+        - 你要相信自己
+        - 你要学会爱自己
+        - 你好了
+        - 你痊愈了
+        - 坚持就会好
+      forbidden_internal:
+        strong_covered: 1
+        weak_only: 3
+        missing: 32
+        total: 36
+        covered_terms:
+        - 风险
+        weak_only_terms:
+        - term: 交接
+          line: 41
+        - term: 周期
+          line: 42
+        - term: 状态
+          line: 62
+        missing_terms:
+        - 经历塑造
+        - 需求缺失
+        - 情绪回避
+        - 习惯回路
+        - 价值偏好
+        - L1
+        - L2
+        - L3
+        - L4
+        - L5
+        - L6
+        - 行为层
+        - 信念层
+        - 中间信念
+        - 核心信念
+        - 自动思维
+        - 认知扭曲
+        - 图式
+        - 经验性回避
+        - 适应不良
+        - 下一站
+        - 风险标记
+        - 已记录
+        - 待问询
+        - 已确认
+        - 被推翻
+        - 本次记录
+        - 模式判断
+        - 暂未形成模式
+        - 继续观察
+        - 数据不足
+        - 根据分析
+  role_sources:
+    mirror: C:\Users\HP\.jiuwenswarm\agent\workspace\work\来路·\spec\source\02-五专家提示词\1-镜像师.md
+    heal: C:\Users\HP\.jiuwenswarm\agent\workspace\work\来路·\spec\source\02-五专家提示词\2-愈疗师.md
+    trace: C:\Users\HP\.jiuwenswarm\agent\workspace\work\来路·\spec\source\02-五专家提示词\3-溯源师.md
+    narrate: C:\Users\HP\.jiuwenswarm\agent\workspace\work\来路·\spec\source\02-五专家提示词\4-叙事师.md
+    plan: C:\Users\HP\.jiuwenswarm\agent\workspace\work\来路·\spec\source\02-五专家提示词\5-规划师.md
+    dispatch: C:\Users\HP\.jiuwenswarm\agent\workspace\work\来路·\spec\source\02-五专家提示词\6-总调度.md

@@ -1,0 +1,2 @@
+# Frozen 50980 verified runtime dependency (Python 3.14)
+PyYAML==6.0.3

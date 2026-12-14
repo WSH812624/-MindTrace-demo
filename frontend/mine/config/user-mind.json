@@ -1,0 +1,68 @@
+{
+  "meta": {
+    "name": "一句话，在脑子里走了一遍",
+    "mode": "user-mind",
+    "version": "1.0",
+    "coordinateSpace": "FreeSurfer surface RAS (mm)",
+    "note": "节点是『你听见一句话之后，心里依次发生的事』，不是系统流程，也不是脑成像。名字一律用体验的说法（情境/情绪/念头/规矩），不出现层号——手册第 29 行：用户不应该知道这里有六层。",
+    "discipline": [
+      "不出现 L1-L6 或『第一层』这类字样（eval/common.py 的 HARD_BANNED）",
+      "『根』这一站只在你自己说出来时才亮；系统不主动命名、不主动追问",
+      "顺序不强行排好：先说到哪一站就亮哪一站"
+    ]
+  },
+
+  "nodes": [
+    { "id": "hear", "label": "听 见", "group": "gate", "color": "#00D4FF", "position": [-42.52, -14.45, 24.87],
+      "anchor": { "mesh": "lh.pial.DK.postcentral.obj", "basis": "一句话进来（感觉输入）" } },
+    { "id": "act", "label": "你做了什么", "group": "surface", "color": "#FF8800", "position": [-38.92, 0.01, 21.78],
+      "anchor": { "mesh": "lh.pial.DK.precentral.obj", "basis": "行为：具体到能拍下来的那一下" } },
+    { "id": "scene", "label": "那一秒", "group": "layer", "color": "#4DA3FF", "position": [-52.56, -15.30, -14.65],
+      "anchor": { "mesh": "lh.pial.DK.superiortemporal.obj", "basis": "触发情境：什么时候、在哪儿、周围有谁" } },
+    { "id": "memory", "label": "类似的从前", "group": "layer", "color": "#9D4EDD", "position": [-26.05, -26.47, -21.67],
+      "anchor": { "mesh": "Left-Hippocampus.obj", "basis": "同一情境的旧采样被唤起" } },
+    { "id": "feel", "label": "身上的感觉", "group": "layer", "color": "#FFB300", "position": [-37.19, -2.27, -12.17],
+      "anchor": { "mesh": "lh.pial.DK.insula.obj", "basis": "情绪：用他自己的词，不换词" } },
+    { "id": "thought", "label": "心里冒出那句", "group": "layer", "color": "#00FF88", "position": [-9.67, 30.31, 16.77],
+      "anchor": { "mesh": "lh.pial.DK.superiorfrontal.obj", "basis": "自动思维：脑子里那第一句原话" } },
+    { "id": "rule", "label": "一直守着的规矩", "group": "layer", "color": "#FF4D6D", "position": [-9.42, 25.25, -31.18],
+      "anchor": { "mesh": "lh.pial.DK.medialorbitofrontal.obj", "basis": "中间信念：换什么场景都成立的那条" } },
+    { "id": "core", "label": "根", "group": "deep", "color": "#FFFFFF", "position": [-14.51, -18.34, -6.0],
+      "anchor": { "mesh": "Left-Thalamus-Proper.obj", "basis": "只在你自己说出来时记录；系统不猜" } }
+  ],
+
+  "edges": [
+    { "from": "hear",    "to": "act",     "weight": 0.7 },
+    { "from": "act",     "to": "scene",   "weight": 0.9 },
+    { "from": "scene",   "to": "memory",  "weight": 0.6 },
+    { "from": "scene",   "to": "feel",    "weight": 0.9 },
+    { "from": "memory",  "to": "feel",    "weight": 0.7 },
+    { "from": "feel",    "to": "thought", "weight": 0.9 },
+    { "from": "thought", "to": "rule",    "weight": 0.85 },
+    { "from": "rule",    "to": "core",    "weight": 0.5 },
+    { "from": "rule",    "to": "act",     "weight": 0.75 },
+    { "from": "thought", "to": "act",     "weight": 0.5 },
+    { "from": "memory",  "to": "act",     "weight": 0.4 },
+    { "from": "core",    "to": "act",     "weight": 0.35 }
+  ],
+
+  "presets": {
+    "一句话走一遍": {
+      "label": "一句话走一遍",
+      "desc": "听见 → 你做了什么 → 那一秒 → 身上的感觉 → 心里冒出那句 → 一直守着的规矩",
+      "steps": [["hear", 0.6, 0], ["act", 0.75, 500], ["scene", 0.8, 1000], ["feel", 0.8, 1550], ["thought", 0.9, 2100], ["rule", 0.85, 2700]]
+    },
+    "想起了从前": {
+      "label": "想起了从前",
+      "desc": "同一件事以前也发生过：旧的采样被唤起，和这次并排",
+      "steps": [["scene", 0.7, 0], ["memory", 0.9, 500], ["feel", 0.75, 1100], ["act", 0.6, 1700]]
+    },
+    "停在半路": {
+      "label": "停在半路",
+      "desc": "拿不到那句原话就停住——不硬往『规矩』推",
+      "steps": [["hear", 0.6, 0], ["act", 0.7, 400], ["scene", 0.7, 900], ["feel", 0.6, 1400]]
+    }
+  },
+
+  "simulation": { "decay": 0.958, "spread": 0.06, "threshold": 0.02 }
+}

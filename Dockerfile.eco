@@ -1,0 +1,24 @@
+# syntax=docker/dockerfile:1
+FROM node:24-bookworm-slim AS node
+FROM python:3.12-slim-bookworm AS jiuwenpython
+FROM python:3.14-slim-bookworm
+COPY --from=node /usr/local/bin/node /usr/local/bin/node
+COPY --from=jiuwenpython /usr/local /opt/jiuwen-python
+ENV MT_ECO_PYTHON=/opt/jiuwen-python/bin/python3.12
+RUN printf "/opt/jiuwen-python/lib\n" > /etc/ld.so.conf.d/mindtrace-eco.conf && ldconfig
+WORKDIR /opt/mindtrace
+COPY portable/requirements.lock.txt portable/requirements.lock.txt
+RUN python -m pip install --no-cache-dir -r portable/requirements.lock.txt
+COPY frontend/ frontend/
+COPY runtime/src/ runtime/src/
+COPY runtime/scripts/ runtime/scripts/
+COPY runtime/docs/ runtime/docs/
+COPY runtime/spec/ runtime/spec/
+COPY runtime/data/ runtime/data/
+COPY portable/profile.json portable/launch.mjs portable/integrity.py portable/
+COPY portable/eco/ portable/eco/
+RUN /opt/jiuwen-python/bin/python3.12 -I -S -B -c "import sys; assert sys.version_info[:2] == (3, 12)" && python -B portable/integrity.py create && node portable/launch.mjs --demo --check
+RUN mkdir -p /opt/mindtrace/workdata && chown 65532:65532 /opt/mindtrace/workdata
+USER 65532:65532
+VOLUME ["/opt/mindtrace/workdata"]
+CMD ["node","portable/launch.mjs","--demo","--budget","12"]

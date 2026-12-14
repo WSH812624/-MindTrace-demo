@@ -1,0 +1,2 @@
+# Release runtime lock; install only into the package's isolated .venv.
+-r portable/requirements.lock.txt

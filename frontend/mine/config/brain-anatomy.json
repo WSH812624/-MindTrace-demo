@@ -1,0 +1,391 @@
+{
+  "meta": {
+    "name": "这句话在脑子里经过了哪些地方",
+    "mode": "anatomy",
+    "version": "E-1.0-candidate",
+    "coordinateSpace": "Declared FreeSurfer surface RAS (mm); source metadata unverified",
+    "note": "原版脑壳同源代表点已核查；功能主题仅研究关联示意。",
+    "howItWorks": "本轮公开原文 → 本地语境规则 → 研究关联主题",
+    "accuracy": {
+      "status": "same-source-anatomical-anchor-verified",
+      "maximumErrorMm": null,
+      "displayOffset": [
+        0,
+        0,
+        0
+      ]
+    }
+  },
+  "nodes": [
+    {
+      "id": "hippocampus",
+      "label": "海马体",
+      "sub": "记 忆",
+      "group": "memory",
+      "color": "#9D4EDD",
+      "position": [
+        -26.662335,
+        -25.321477,
+        -22.889768
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "Left-Hippocampus.obj",
+        "basis": "具体经历回想；情景回想任务关联；远期回忆依赖仍有争论；不等于所有记忆"
+      }
+    },
+    {
+      "id": "amygdala",
+      "label": "杏仁核",
+      "sub": "情 绪",
+      "group": "emotion",
+      "color": "#FF4D6D",
+      "position": [
+        -25.85493,
+        -9.995253,
+        -29.318533
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "Left-Amygdala.obj",
+        "basis": "本人明确的威胁或情绪显著性体验；跨情绪加工；不是恐惧单一中枢；不能把任何情绪一概映射"
+      }
+    },
+    {
+      "id": "insula",
+      "label": "岛叶",
+      "sub": "身体感觉",
+      "group": "body",
+      "color": "#FFB300",
+      "position": [
+        -38.772007,
+        0.976626,
+        -9.142155
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "lh.pial.DK.insula.obj",
+        "basis": "本人内感受；整岛跨子区；当前锚点不认证前岛；不推断症状成因"
+      }
+    },
+    {
+      "id": "acc",
+      "label": "喙侧前扣带",
+      "sub": "纠 结",
+      "group": "conflict",
+      "color": "#FF8800",
+      "position": [
+        4.049571,
+        30.134903,
+        -18.537752
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "rh.pial.DK.rostralanteriorcingulate.obj",
+        "basis": "注意或评估自己的情绪体验；主来源直接研究喙侧ACC的主观情绪注意；DK分区边界、右侧代表点与研究ROI未建立逐点对应。不能承担背侧冲突监控功能。"
+      }
+    },
+    {
+      "id": "vmPFC",
+      "label": "内侧眶额回",
+      "sub": "意 义",
+      "group": "value",
+      "color": "#00FF88",
+      "position": [
+        -7.194051,
+        26.529282,
+        -29.039501
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "lh.pial.DK.medialorbitofrontal.obj",
+        "basis": "明确的主观价值比较；vmPFC网络不等于整内侧眶额分区；价值指主观取舍，不是道德标签"
+      }
+    },
+    {
+      "id": "dlPFC",
+      "label": "额上回",
+      "sub": "计 划",
+      "group": "control",
+      "color": "#4DA3FF",
+      "position": [
+        9.410818,
+        32.172215,
+        8.627924
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "rh.pial.DK.superiorfrontal.obj",
+        "basis": "暂存并维持任务目标；当前锚点名称为右侧额上回；SFG外侧、内侧及后部功能不同。现有依据不足以把此点命名为dlPFC或规划中心。功能子区匹配仍未解决。"
+      }
+    },
+    {
+      "id": "broca",
+      "label": "额下回岛盖部",
+      "sub": "说出口",
+      "group": "language",
+      "color": "#00D4FF",
+      "position": [
+        -46.531948,
+        23.926512,
+        -3.329226
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "lh.pial.DK.parsopercularis.obj",
+        "basis": "明确的组织语言或表达主题；语言以左额颞网络为主，非孤立表达中心；不因发送文字自动触发"
+      }
+    },
+    {
+      "id": "wernicke",
+      "label": "颞上回",
+      "sub": "听懂",
+      "group": "language",
+      "color": "#7FD4FF",
+      "position": [
+        48.610977,
+        -8.354631,
+        -17.503325
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "rh.pial.DK.superiortemporal.obj",
+        "basis": "本人对语音语调的感知；原始实验针对右前STG和实际语音；整右STG锚点只作区域示意，不称Wernicke"
+      }
+    },
+    {
+      "id": "precuneus",
+      "label": "楔前叶",
+      "sub": "自 我",
+      "group": "self",
+      "color": "#B06BFF",
+      "position": [
+        -8.117119,
+        -51.247662,
+        22.87232
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "lh.pial.DK.precuneus.obj",
+        "basis": "自我相关反思与情景回想；自我加工涉及中线网络；楔前叶与后扣带等需区分，不以出现“我”触发"
+      }
+    },
+    {
+      "id": "somatosensory",
+      "label": "中央后回",
+      "sub": "触 觉",
+      "group": "body",
+      "color": "#FFC94D",
+      "position": [
+        41.538662,
+        -12.404399,
+        26.302494
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "rh.pial.DK.postcentral.obj",
+        "basis": "实际皮肤触碰或肢体感觉；有部位与对侧拓扑；当前右侧整回锚点不等于所有部位；未知部位不解释偏侧"
+      }
+    },
+    {
+      "id": "motor",
+      "label": "中央前回",
+      "sub": "动 作",
+      "group": "action",
+      "color": "#FF6B00",
+      "position": [
+        -37.912636,
+        -0.227551,
+        25.4154
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "lh.pial.DK.precentral.obj",
+        "basis": "本人具体身体动作；运动有细分区与左右关系；文本提到动作只触发动作主题示意，不证明此刻运动皮层活动"
+      }
+    },
+    {
+      "id": "visual",
+      "label": "距状沟周围皮层",
+      "sub": "看 见",
+      "group": "sense",
+      "color": "#5C7CFA",
+      "position": [
+        6.840479,
+        -75.423141,
+        4.010596
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "rh.pial.DK.pericalcarine.obj",
+        "basis": "实际视觉感知；早期视觉关联；pericalcarine不等于精确V1功能边界；右侧点不代表所有视野"
+      }
+    },
+    {
+      "id": "parietal",
+      "label": "顶下小叶",
+      "sub": "注 意",
+      "group": "control",
+      "color": "#38D9A9",
+      "position": [
+        -34.736122,
+        -63.104691,
+        20.256153
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "lh.pial.DK.inferiorparietal.obj",
+        "basis": "明确的注意转移；新增原始研究左IPL/aIPS涉及注意转移；现DK inferiorparietal不保证覆盖同一功能ROI，保留近似关联标识"
+      }
+    },
+    {
+      "id": "putamen",
+      "label": "壳核",
+      "sub": "习 惯",
+      "group": "habit",
+      "color": "#845EF7",
+      "position": [
+        -27.538251,
+        -1.247338,
+        -14.070393
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "Left-Putamen.obj",
+        "basis": "有线索和自动程度的习惯动作；新元分析含左后壳核关联，改善旧证据的偏侧错配；整壳核代表点与后部功能范围仍不同。"
+      }
+    },
+    {
+      "id": "accumbens",
+      "label": "伏隔核",
+      "sub": "想 要",
+      "group": "reward",
+      "color": "#F06595",
+      "position": [
+        -10.001972,
+        6.346035,
+        -20.214133
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "Left-Accumbens-area.obj",
+        "basis": "明确奖励期待与趋近动机；奖励系统多区域参与；不是快乐/成瘾检测器；普通“想要”不单独触发"
+      }
+    },
+    {
+      "id": "thalamus",
+      "label": "丘脑",
+      "sub": "中 转",
+      "group": "relay",
+      "color": "#FFFFFF",
+      "position": [
+        -14.140724,
+        -17.740424,
+        -5.998679
+      ],
+      "anchor": {
+        "verification": "same-source-representative-verified",
+        "mesh": "Left-Thalamus-Proper.obj",
+        "basis": "明确睡眠到清醒的觉醒转换；研究是丘脑核团与觉醒转换；整丘脑锚点不认证特定核团，不把疲劳当觉醒定位"
+      }
+    }
+  ],
+  "edges": [
+    {
+      "from": "hippocampus",
+      "to": "amygdala",
+      "weight": 0.8
+    },
+    {
+      "from": "hippocampus",
+      "to": "precuneus",
+      "weight": 0.75
+    },
+    {
+      "from": "amygdala",
+      "to": "insula",
+      "weight": 0.85
+    },
+    {
+      "from": "insula",
+      "to": "acc",
+      "weight": 0.8
+    },
+    {
+      "from": "acc",
+      "to": "dlPFC",
+      "weight": 0.75
+    },
+    {
+      "from": "vmPFC",
+      "to": "accumbens",
+      "weight": 0.7
+    },
+    {
+      "from": "vmPFC",
+      "to": "precuneus",
+      "weight": 0.6
+    },
+    {
+      "from": "dlPFC",
+      "to": "parietal",
+      "weight": 0.7
+    },
+    {
+      "from": "dlPFC",
+      "to": "motor",
+      "weight": 0.65
+    },
+    {
+      "from": "wernicke",
+      "to": "broca",
+      "weight": 0.85
+    },
+    {
+      "from": "wernicke",
+      "to": "parietal",
+      "weight": 0.6
+    },
+    {
+      "from": "visual",
+      "to": "parietal",
+      "weight": 0.75
+    },
+    {
+      "from": "somatosensory",
+      "to": "motor",
+      "weight": 0.8
+    },
+    {
+      "from": "putamen",
+      "to": "motor",
+      "weight": 0.8
+    },
+    {
+      "from": "accumbens",
+      "to": "putamen",
+      "weight": 0.6
+    },
+    {
+      "from": "thalamus",
+      "to": "somatosensory",
+      "weight": 0.6
+    },
+    {
+      "from": "thalamus",
+      "to": "visual",
+      "weight": 0.55
+    },
+    {
+      "from": "hippocampus",
+      "to": "thalamus",
+      "weight": 0.5
+    }
+  ],
+  "presets": {},
+  "simulation": {
+    "decay": 0.958,
+    "spread": 0.07,
+    "threshold": 0.02
+  }
+}

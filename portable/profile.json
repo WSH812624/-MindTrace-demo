@@ -1,0 +1,20 @@
+{
+  "MT_DEEP_INFERENCE": "1",
+  "MT_STAGE_SUMMARY_CONFIRM": "1",
+  "MT_NATURAL_SIX": "1",
+  "MT_L5_ENTRY_EXTRACT": "1",
+  "MT_L6_ENTRY_EXTRACT": "1",
+  "MT_L0_ENTRY_EXTRACT": "1",
+  "MT_TRACE_CUE_EXTRACT_LAYERS": "L1,L2,L3,L4",
+  "MT_TRACE_FIRST_HANDOFF": "1",
+  "MT_KIMI_ALL_TURNS_LOW": "1",
+  "LITM_RAG": "1",
+  "MT_ENTRY_DIAG": "1",
+  "MT_ENTRY_DIAG_RAW": "1",
+  "MT_PERSONAL_MEMORY": "1",
+  "MT_MULTISESSION": "1",
+  "MT_DEEP_INDEPENDENT": "1",
+  "MT_ENTRY_DIAG_RAW_THREAD": "*",
+  "MT_MODEL": "kimi-k3.1-pro-highspeed",
+  "MT_URL": "https://api.moonshot.cn/anthropic/v1/messages"
+}

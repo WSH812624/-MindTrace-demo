@@ -1,0 +1,10 @@
+mtbridge/agent/
+mtbridge/traces/
+mine/marks.jsonl
+**/.verify/
+**/__pycache__/
+*.log
+.env*
+*secret*
+*credentials*
+node_modules/

@@ -1,0 +1,96 @@
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>来路 MindTrace · 心智流动</title>
+<script type="importmap">{"imports":{"three":"/mine/vendor/three/build/three.module.js","three/addons/":"/mine/vendor/three/examples/jsm/"}}</script>
+<link rel="stylesheet" href="/mind.css"></head><body>
+<div id="viewport"></div><div class="shade"></div>
+<header><strong>来路 <span>MindTrace</span></strong><span class="view-label">解剖示意</span><span id="status" role="status">正在加载脑模型…</span><button id="review-toggle">右侧面板</button><select id="conversation-select" aria-label="选择对话" title="选择已有对话" disabled></select><button id="new">新对话</button></header>
+<p id="conversation-feedback" role="status" hidden></p>
+<div id="data-source" role="status">解剖示意 · 路径为解释性推测 · 非脑测量或诊断</div>
+<aside><div class="aside-title">脑区图谱</div><p>点击脑区查看空间位置</p><div id="regions"></div></aside>
+<aside id="panel-right" class="glass">
+  <section aria-label="对话整理状态" class="progress-section">
+    <div class="section-title">对话整理状态 <button id="view-mode-toggle" type="button" class="mini-btn" aria-expanded="false">展开卷宗详情</button></div>
+    <p id="companion-status" class="companion-status" role="status">随时可以开始聊，按你的节奏慢慢说</p>
+    <details id="progress-drawer" class="progress-drawer">
+      <summary>六层卷宗明细（演示 / 核对视图）</summary>
+      <ul id="confirmed-layers" aria-label="本轮探索周期的六层卷宗状态"></ul>
+      <p id="layer-status" class="j-hint" role="status">正在读取对话卷宗…</p>
+    </details>
+  </section>
+  <div class="section-title">脑区示意历程 <span id="j-actions"></span></div>
+  <div id="journey-empty" class="j-hint">发送一句话，或选择下方预设。<br />路径是概念示意，不是实际神经回路。</div>
+  <div id="event-proof" class="j-hint"></div>
+  <button id="open-note" type="button" title="保存自己的文字备注，不会改变脑区路径或确认状态">个人笔记</button>
+  <ol id="journey" class="journey"></ol>
+  <div id="journey-foot" class="j-foot" hidden>
+    <button id="j-replay" type="button" title="重播最近一次展示路径，不重新调用模型">重播这次</button>
+    <button id="animation-stop" type="button" title="取消当前动画并清除高亮，不会取消模型请求">停止播放</button>
+    <span id="j-meta"></span>
+  </div>
+
+  <div class="section-title">与上次的展示路径对比</div>
+  <div id="diff" class="diff"><span class="j-hint">还没有上一次可比</span></div>
+
+  <div class="section-title">纵向对照（同一情境）<span id="contrast-badge" class="j-meta"></span></div>
+  <div id="contrast-list" class="contrast-list"><span class="j-hint">还没有采样。真实使用时会自动累积。</span></div>
+
+  <details id="custom-memory-panel" class="custom-memory-panel">
+    <summary>自定义记忆 <span id="memory-count">0 条</span></summary>
+    <p class="memory-hint">记下一件特殊的事，或一句想保留的话。保存在当前浏览器，暂未接入智能体。</p>
+    <form id="memory-form">
+      <label for="memory-kind">类型</label>
+      <select id="memory-kind"><option value="event">特殊事件</option><option value="quote">想保留的话</option></select>
+      <label for="memory-title">标题（可选）</label>
+      <input id="memory-title" type="text" maxlength="80" placeholder="例如：一次重要的谈话" />
+      <label for="memory-content">内容</label>
+      <textarea id="memory-content" rows="5" maxlength="3000" required placeholder="发生了什么，或那句想记住的话…"></textarea>
+      <div class="memory-actions"><button id="memory-save" type="submit">保存记忆</button><button id="memory-cancel" type="button" hidden>取消编辑</button></div>
+    </form>
+    <p id="memory-status" role="status" aria-live="polite"></p>
+    <ul id="memory-list" aria-label="已保存的自定义记忆"></ul>
+  </details>
+  <pre id="debug-info" hidden></pre>
+
+  <div class="section-title">回路预设</div>
+  <div id="preset-list" class="preset-list"></div>
+
+  <div class="section-title">参数</div>
+  <div class="ctrl-row">
+    <label>衰减 <span id="v-decay">0.965</span></label>
+    <input id="s-decay" type="range" min="0.90" max="0.995" step="0.001" value="0.965" />
+  </div>
+  <div class="ctrl-row">
+    <label title="只调整光晕外观，不向其他脑区传播活动">光晕范围 <span id="v-spread">0.055</span></label>
+    <input id="s-spread" type="range" min="0" max="0.20" step="0.005" value="0.055" />
+  </div>
+  <div class="ctrl-row">
+    <label>时间缩放 <span id="v-speed">1.0×</span></label>
+    <input id="s-speed" type="range" min="0.2" max="3" step="0.1" value="1" />
+  </div>
+  <div class="ctrl-row">
+    <label>辉光 <span id="v-blum">0.75</span></label>
+    <input id="s-blum" type="range" min="0" max="2" step="0.05" value="0.75" />
+  </div>
+
+  <div class="section-title">显示</div>
+  <div class="toggles">
+    <button class="tgl active" data-toggle="shell">脑壳</button>
+    <button class="tgl active" data-toggle="edges" title="连线表示展示顺序，不代表已验证的神经通路">示意连线</button>
+    <button class="tgl" data-toggle="labels">标签</button>
+    <button class="tgl" data-toggle="rotate">自转</button>
+    <button class="tgl" data-toggle="dev" hidden>开发者视图</button>
+  </div>
+
+  <div class="section-title">外部事件</div>
+  <div class="bridge-state" id="bridge-state">SSE：未连接</div>
+  <div class="hint" id="external-hint">
+    智能体接这里：<code id="api-hint">POST /api/event</code><br />
+    body: <code>{"node":"reason","intensity":0.9}</code>
+  </div>
+</aside><main><section id="messages" aria-live="polite"><article class="welcome"><span>看见一句话背后的思绪</span><h1>是什么，让你这样想？</h1><p>和来路聊一聊，让思绪在脑图上慢慢展开。</p><button id="example">我为什么是人</button></article></section>
+
+<form id="chat"><textarea id="input" aria-label="和来路对话" placeholder="说说你此刻的想法…" rows="1" maxlength="6000"></textarea><button id="send" type="submit" disabled>发送 ↑</button></form>
+<footer id="display-disclaimer">语言到脑区的概念示意 · 顺序仅为动画叙事 · 非脑测量或诊断 <button id="report-export" type="button">导出本次记录</button></footer></main>
+<details id="settings" open><summary>⚙ 模型设置 <span id="key-status">未配置</span></summary><form id="key-form"><label>API Key<input id="api-key" type="password" autocomplete="off" placeholder="填写你的 Key"></label><label>接口地址<input id="api-url" value="https://api.moonshot.cn/anthropic/v1/messages" readonly></label><label>模型<input id="model" value="kimi-k3.1-pro-highspeed" readonly></label><small>EX124 · Kimi Highspeed。Key 仅保留在本地服务内存，重启后重新填写。</small><button>应用设置</button><button type="button" id="clear-key">清除 Key</button><p id="key-feedback"></p></form></details>
+<div class="view-controls"><button id="reset">复位视角</button></div>
+<dialog id="note-dialog"><form id="note-form"><h2>个人笔记</h2><p>这是你自己的补充，不代表后端确认，也不会自动点亮站点。</p><label for="note-node">站点</label><select id="note-node"></select><label for="note-text">写一句</label><textarea id="note-text" maxlength="300" rows="4"></textarea><p id="note-status" role="status"></p><button type="submit">保存笔记</button><button type="button" id="note-cancel">取消</button></form></dialog>
+<script type="module" src="/mind.js"></script></body></html>
