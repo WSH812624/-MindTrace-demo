@@ -27,12 +27,12 @@
       "sha256": "fcb88715aedf326bf367bef7092573071131addd7e16e710b18f81b66617e649"
     },
     "Dockerfile": {
-      "bytes": 865,
-      "sha256": "335452c8bad2c5283a28f1136d71746029ae1758aa5733ac666a378f4bd11572"
+      "bytes": 849,
+      "sha256": "9ef30beb285811bf25f459c1cd3ff9eea1fd4a447f8b743a53dbe2e9358f3c58"
     },
     "Dockerfile.eco": {
-      "bytes": 1248,
-      "sha256": "6f6458710d13ca47be207af4da19218c5aa2b55d00fa1ca0f4320999302c5336"
+      "bytes": 1232,
+      "sha256": "a14066b9235b5b35df3042195a2fcad1356cdd333da3a6e47f652332da9cbdc2"
     },
     "Dockerfile.eco.dockerignore": {
       "bytes": 192,
@@ -43,8 +43,8 @@
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     "README.md": {
-      "bytes": 1421,
-      "sha256": "27fda21ce30a4002a9837a02cb47c8f67a32fb02f437ec6853b4acb5dcd194d9"
+      "bytes": 2251,
+      "sha256": "f90c44aac1ab66b4f5e668e91d9d3aa540440d40c0842691448594036edc5f37"
     },
     "THIRD_PARTY/PyYAML-6.0.3-LICENSE.txt": {
       "bytes": 1101,
@@ -75,8 +75,12 @@
       "sha256": "b0eadcc2484abcc24214fa041919929eb23275c95774155ef388452a6a854e0e"
     },
     "docs/technical-and-deployment.md": {
-      "bytes": 3133,
-      "sha256": "72486cf51777345b1314a3e0e339cbad939f1ea64b2d68dfd10cc580749591f7"
+      "bytes": 3285,
+      "sha256": "0a3e28f43923a117ad8e17fc19c51d1c3c0e34d318c2bb49e30efee92a921d9a"
+    },
+    "docs/评委版部署与回滚.md": {
+      "bytes": 3643,
+      "sha256": "fd76a0a76ae12377e983a911561e6ce04754550772192ab1f71404a7e70f54e9"
     },
     "frontend/.gitignore": {
       "bytes": 137,
@@ -450,9 +454,13 @@
       "bytes": 3052,
       "sha256": "68f0d81dbefbc414266cbca023878e7aeb0f630ce4e1bca7ae2cfa299466c68b"
     },
+    "portable/judge_windows.py": {
+      "bytes": 4413,
+      "sha256": "1ddce5eb068aa707b437620e5c4ef2e5780e4755ef95b037fa724a3a47ccb1a6"
+    },
     "portable/launch.mjs": {
-      "bytes": 8164,
-      "sha256": "79d85b2c3d114ea940432f55378b19633b3111809671e637c2cc8abccead5c08"
+      "bytes": 9577,
+      "sha256": "ffc1b26c3ab24c3008b4bd69359085a4206e8ff108fe7908e9bc16992465f811"
     },
     "portable/profile.json": {
       "bytes": 587,
@@ -647,8 +655,8 @@
       "sha256": "882befe3b276e7df9c8aaed31f9ea8141062cd1239290167107e4708c7c6e4d9"
     },
     "runtime/scripts/web_bridge.py": {
-      "bytes": 24130,
-      "sha256": "4739b1067410f5bd7dabf0320a43dfc0f8cbc3a2220781f8c6c272be4004c19b"
+      "bytes": 24587,
+      "sha256": "120ee23e48f7f55613be19187e1c445eb5bd6f35af6a615d6ef0d6874a9ca5fb"
     },
     "runtime/scripts/web_local.mjs": {
       "bytes": 3533,
@@ -897,6 +905,10 @@
     "runtime/src/vent_reopen.py": {
       "bytes": 4955,
       "sha256": "8e747abb83c2b7abb4290e742086e52171e798888e43a753c57cf90269c75956"
+    },
+    "双击开始演示.cmd": {
+      "bytes": 810,
+      "sha256": "0e8012e0ce98ca99a407ca6ce042c48c35807510fc3526a406171192a152fb24"
     }
   }
 }

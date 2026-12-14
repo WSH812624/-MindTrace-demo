@@ -1,16 +1,25 @@
-# 来路 MindTrace
+# 来路 MindTrace · 01+B Windows 评委演示候选
 
-心知队的六层认知溯源 DEMO：沿一段具体经历梳理线索，区分用户原话与助手推断，展示探索进度。用于个人反思，不作临床诊断。
+用于个人反思的六层认知溯源 DEMO，不作临床诊断。
 
-这是 **01+B 可运行源码初版**。从新目录运行，不用已有会话、真实日志、数据库或私有配置。当前未发布在线体验地址。
+## 给评委：打开本地网页
 
-1. 安装 Node.js 24、Python 3.14；演示档另需独立 Python 3.12。用主 Python 在项目里建立虚拟环境并按 `portable/requirements.lock.txt` 安装 PyYAML。
-2. 在 Windows 运行 `portable\start.cmd --demo`，在 Linux 运行 `sh portable/start.sh --demo`。若不能自动发现 Python 3.12，设置 `MT_ECO_PYTHON`。打开 `http://127.0.0.1:50980/mind.html`。
-3. 页面检查不需要凭据，真聊天需在网页中自填兼容模型服务的 API Key。演示档开启 B、关闭原文诊断，默认累计 12 次模型请求。本版未将 Key 或真实用户记录写入源码。
+1. 完整解压 ZIP 到新的本地目录，不要在压缩包预览里点脚本。
+2. 确认已装 [Node.js 24.x](https://nodejs.org/en/download) 和 [Python 3.14](https://www.python.org/downloads/windows/)，另装一个 [Python 3.12](https://www.python.org/downloads/release/python-31210/) 供生态 B 使用。安装到当前用户即可；正常发现 Node 和 Python 时不需要再装 npm 包，也不需要单独运行 pip。
+3. **双击「双击开始演示.cmd」。** 保持黑色窗口开启。它校验整包、在本包内准备 Python 依赖，自动选择两个空闲的本机端口，等健康检查通过后打开默认浏览器。若浏览器未自动打开，复制窗口 JSON 的 `url`。请勿用「01-启动稳定版」替代评委入口。
+4. 页面能打开不需要 Key。做真实对话时，在页面模型设置填写自己的 **Kimi K3.1 Pro Highspeed** Key。本版只接受 Moonshot 中国站 Anthropic 兼容接口，不声称支持其他模型；详见[部署说明](docs/评委版部署与回滚.md)。
+
+## 这版的默认行为
+
+- **不设模型请求次数上限**，不是 12 次请求，也不是 12 轮聊天。供应商自己的余额/限流照常生效。
+- **可以新建、查看和切换会话。** 新会话不读取旧会话记忆，编辑既有记忆仍关闭；同一会话历史逻辑不变。
+- 关闭原文诊断，开启生态 B。启动时实际加载原 RAG 索引；只有健康状态 `active` 且有正式放行才算 B 生效，`degraded` 是原库降级，不算通过。没有对话内容、Key 或模型调用参与自检。
+- 真实模型、未安装任何依赖的干净 Windows 与 Docker 未验证；不要把离线页面或旧测成绩当真模型验收。
 
 - [技术方案与详细部署](docs/technical-and-deployment.md)
-- [生态使用、测试证据与第三方来源](docs/ecosystem-report.md)
+- [生态使用与第三方来源](docs/ecosystem-report.md)
+- [评委版部署与回滚](docs/评委版部署与回滚.md)
 - [第三方许可与署名边界](THIRD_PARTY/内容与许可证边界.md)
 - [生态 B 权限模块](portable/eco/README.md)
 
-项目自研代码采用 [Apache-2.0](LICENSE)。第三方代码与两份脑网格保留各自的许可证，不因本仓许可而改变。Docker 和评委干净 Windows 环境未验收。
+项目自研代码采用 [Apache-2.0](LICENSE)。

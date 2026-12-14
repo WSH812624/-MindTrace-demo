@@ -12,4 +12,4 @@ RUN python -B portable/integrity.py create && node portable/launch.mjs --demo --
 RUN mkdir -p /opt/mindtrace/workdata && chown 65532:65532 /opt/mindtrace/workdata
 USER 65532:65532
 # Linux host networking keeps both listeners on loopback. Do not publish to public interfaces.
-CMD ["node","portable/launch.mjs","--demo","--budget","12"]
+CMD ["node","portable/launch.mjs","--demo"]

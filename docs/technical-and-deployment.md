@@ -19,6 +19,8 @@
 
 要求 Node.js 24.x、Python 3.14.x + PyYAML 6.0.3 和支持 WebGL 的浏览器。生态 B 用独立的 Python 3.12，不必安装整套 JiuwenSwarm，也无额外 npm 运行依赖。
 
+[评委快速部署](评委版部署与回滚.md)：Windows 优先双击根目录 `双击开始演示.cmd`。以下为手动启动备用流程。
+
 Windows PowerShell，在项目根目录执行：
 
 ```powershell
@@ -30,6 +32,6 @@ $env:MT_ECO_PYTHON = "C:\实际路径\Python312\python.exe"
 
 Linux：用 Python 3.14 创建项目虚拟环境并安装相同锁定依赖；执行 `sh portable/start.sh --demo --web-port 52880 --bridge-port 52881`。端口占用时可选其他两个空闲端口，不终止其他服务。
 
-打开 `http://127.0.0.1:52880/mind.html`，在页面模型设置填写自己的 Kimi Highspeed Key。Key 不进文档或源码。先用虚构事件体验，再自然确认或纠正一项解释。演示档默认开启 B、关闭原文诊断、累计 12 次模型请求；普通档默认关闭 B。无 Key 可用 `--demo --smoke` 离线检查网页和桥接，命令不会调用模型。健康路径 `/api/mine/bridge-health?eco=1` 的 `not_checked` 不算失败；首次实际走 RAG 后检查 `active` 和允许计数。
+打开 `http://127.0.0.1:52880/mind.html`，在页面模型设置填写自己的 Kimi Highspeed Key。Key 不进文档或源码。先用虚构事件体验，再自然确认或纠正一项解释。演示档默认开启 B、关闭原文诊断、不设模型请求次数上限；普通档默认关闭 B。无 Key 可用 `--demo --smoke` 离线检查网页和桥接，命令不会调用模型。健康路径 `/api/mine/bridge-health?eco=1` 的 `not_checked` 不算失败；首次实际走 RAG 后检查 `active` 和允许计数。
 
 127.0.0.1 仅供本机体验，不能作为对评委的在线网址。本仓已包含启动文件。首次下载后仍需按本文准备运行环境。

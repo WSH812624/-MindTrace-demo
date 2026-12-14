@@ -325,6 +325,12 @@ def main():
     ui = os.environ.get('MT_UI', 'http://127.0.0.1:8136')
     maximum = os.environ.get('MT_WEB_MAX_CALLS', 'unlimited')
     app = Application(Path(os.environ.get('MT_WEB_STORAGE', str(ROOT / 'workspace/web_sessions'))), None if maximum == 'unlimited' else int(maximum), offer_object_ids=True)
+    # Judge startup only: verify the existing cold RAG path, without a model or turn.
+    judge_rag_chunks = None
+    if os.environ.get('MT_JUDGE_RAG_WARMUP') == '1' and os.environ.get('MT_ECO_MODULE') == 'rag_guard':
+        from src import rag_store
+        if rag_store.enabled():
+            judge_rag_chunks = len(rag_store.chunks())
     fingerprint = hashlib.sha256()
     for folder in ('src', 'spec/prompts', 'knowledge'):
         for p in sorted((ROOT / folder).rglob('*')):
@@ -345,6 +351,8 @@ def main():
                 if self.path == '/health?eco=1' or os.getenv('MT_ECO_MODULE') == 'rag_guard':
                     from src import eco_rag_gate
                     eco = {'ecosystem': {'ragGuard': eco_rag_gate.health()}}
+                if judge_rag_chunks is not None:
+                    eco['judgeRagChunks'] = judge_rag_chunks
                 return self.reply(200, {'ok':True,'mode':app.backend_mode,'hasKey':app.has_key,'runtime':str(ROOT),
                                        'version':fingerprint.hexdigest(),
                                        'traceFirstHandoff':os.environ.get('MT_TRACE_FIRST_HANDOFF') == '1',
