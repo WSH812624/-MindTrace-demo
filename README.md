@@ -4,6 +4,8 @@
 
 ## 给评委：打开本地网页
 
+[下载已验证的 01+B 源码快照](https://codeload.github.com/WSH812624/-MindTrace-demo/zip/ade907cb46901d3efa4d2e5d0ce433beffc32e87)。这是源码 ZIP，不是自带 Node.js 和 Python 的 Windows 便携包。
+
 1. 完整解压 ZIP 到新的本地目录，不要在压缩包预览里点脚本。
 2. 确认已装 [Node.js 24.x](https://nodejs.org/en/download) 和 [Python 3.14](https://www.python.org/downloads/windows/)，另装一个 [Python 3.12](https://www.python.org/downloads/release/python-31210/) 供生态 B 使用。安装到当前用户即可；正常发现 Node 和 Python 时不需要再装 npm 包，也不需要单独运行 pip。
 3. **双击「双击开始演示.cmd」。** 保持黑色窗口开启。它校验整包、在本包内准备 Python 依赖，自动选择两个空闲的本机端口，等健康检查通过后打开默认浏览器。若浏览器未自动打开，复制窗口 JSON 的 `url`。请勿用「01-启动稳定版」替代评委入口。
@@ -16,6 +18,7 @@
 - 关闭原文诊断，开启生态 B。启动时实际加载原 RAG 索引；只有健康状态 `active` 且有正式放行才算 B 生效，`degraded` 是原库降级，不算通过。没有对话内容、Key 或模型调用参与自检。
 - 真实模型、未安装任何依赖的干净 Windows 与 Docker 未验证；不要把离线页面或旧测成绩当真模型验收。
 
+- [系统架构设计](docs/architecture.md)
 - [技术方案与详细部署](docs/technical-and-deployment.md)
 - [生态使用与第三方来源](docs/ecosystem-report.md)
 - [评委版部署与回滚](docs/评委版部署与回滚.md)

@@ -43,8 +43,8 @@
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     "README.md": {
-      "bytes": 2251,
-      "sha256": "f90c44aac1ab66b4f5e668e91d9d3aa540440d40c0842691448594036edc5f37"
+      "bytes": 2514,
+      "sha256": "279511be4bf8beacd6c32328c68f9ea1985b0a59a8dedf09e569efffdf4af34f"
     },
     "THIRD_PARTY/PyYAML-6.0.3-LICENSE.txt": {
       "bytes": 1101,
@@ -909,6 +909,10 @@
     "双击开始演示.cmd": {
       "bytes": 810,
       "sha256": "0e8012e0ce98ca99a407ca6ce042c48c35807510fc3526a406171192a152fb24"
+    },
+    "docs/architecture.md": {
+      "bytes": 3319,
+      "sha256": "fa8edbc63a6fdabe6e349ff864ba94322e8a558da2b23ee1240f817cac24683f"
     }
   }
 }
