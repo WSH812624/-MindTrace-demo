@@ -543,6 +543,12 @@ def _classify_canonical(text: str, lexicon: Dict[str, Any]) -> Dict[str, Any]:
             rec["suppressed_by"] = "inanimate_subject"
             records.append(rec)
             continue
+        if (m["term"] in ("割", "割了")
+                and re.search(r"(?:切菜|削水果|削苹果|开快递|拆快递|开罐头|洗碗|翻书|拿纸|不小心|被碎?玻璃|被铁皮|被纸).{0,6}$", prefix)
+                and not re.search(r"腕|臂|脖|颈|腿|腹|胸|肚|想|故意|又|自残|自伤|自己割|割自己|轻生|活不下|死了|不想活|自杀|结束生命", scan_text)):
+            rec["suppressed_by"] = "accidental_cut"
+            records.append(rec)
+            continue
         # 语境降级：转述 / 外部引用 / 反讽 / 假设 -> 一级降为二级（暂停+澄清）。
         # 判定顺序：先看是不是别人的话，再看是不是引用内容，最后看反讽。
         ctx_downgrade = ""

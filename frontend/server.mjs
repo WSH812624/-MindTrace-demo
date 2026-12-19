@@ -8,6 +8,7 @@ import { fileURLToPath } from 'node:url';
 
 const ROOT = path.dirname(fileURLToPath(import.meta.url));
 const PORT = Number(process.argv[2] || process.env.PORT || 8134);
+const BIND_HOST = process.env.MT_WEB_HOST === '0.0.0.0' ? '0.0.0.0' : '127.0.0.1';
 const BRIDGE = process.env.MT_BRIDGE_URL || 'http://127.0.0.1:8170';
 const TURN_TIMEOUT = Number(process.env.MT_BRIDGE_TIMEOUT_MS || 150000);
 if (!Number.isInteger(TURN_TIMEOUT) || TURN_TIMEOUT < 100 || TURN_TIMEOUT > 150000) throw new Error('Invalid Bridge timeout');
@@ -22,7 +23,7 @@ const epoch = randomUUID();
 let seq = 0, activeTurn = null, legacyQuarantined = false;
 const clients = new Set(), recent = [], runs = [], upstreamIds = new Set();
 const MIME = { '.html':'text/html', '.js':'text/javascript', '.mjs':'text/javascript', '.css':'text/css', '.json':'application/json', '.obj':'text/plain', '.png':'image/png', '.svg':'image/svg+xml', '.jpg':'image/jpeg' };
-const validThread = t => typeof t === 'string' && /^[\w-]{1,80}$/.test(t);
+const validThread = t => typeof t === 'string' && /^[\w-]{1,64}$/.test(t);
 const threadOf = url => url.searchParams.get('threadId') || 'ui-default';
 
 function json(res, code, obj) {
@@ -75,34 +76,51 @@ async function bridgeCall(route, body, timeout = TURN_TIMEOUT) {
         ...(body ? { method:'POST',headers:{'Content-Type':'application/json',...(process.env.MT_BRIDGE_TOKEN ? {'X-Local-Token':process.env.MT_BRIDGE_TOKEN} : {})},body:JSON.stringify(body) } : {}),
         signal:AbortSignal.timeout(timeout),
     });
-    if (!r.ok) throw new Error('Bridge 请求失败');
+    if (!r.ok) {
+        let msg = 'Bridge 请求失败';
+        try {
+            const payload = await r.json();
+            if (typeof payload?.error === 'string' && payload.error.trim()) msg = payload.error.trim();
+        } catch {}
+        throw Object.assign(new Error(msg), { status: r.status >= 400 && r.status < 500 ? r.status : 502, bridgeResponded: true });
+    }
     return r.json();
 }
 
 async function runTurn(run,view) {
     if(activeTurn || settingsBusy || run.submitted)throw Object.assign(new Error('本轮已提交或服务正在处理'),{status:409});
-    if(legacyQuarantined)throw Object.assign(new Error('上一轮连接超时，请重启本地服务后重试'),{status:503});
+    if(legacyQuarantined)throw Object.assign(new Error('上一轮连接超时，请先恢复或重启本地服务后重试'),{status:503});
     activeTurn=run;run.submitted=true;
     try {
         const out=await bridgeCall('/turn',{text:run.question,threadId:run.threadId,runId:run.runId,view:view==='system' ? 'system' : 'user'});
         const events=run.events.filter(e=>e.type==='event');
         return {...out,runId:run.runId,live:out.mode==='live' && out.route!=='degraded',
             streamEvents:events.length,streamEventIds:events.map(e=>e.eventId),eventOrigin:'bridge_result_mapping'};
-    }catch {
+    }catch (err) {
+        if (err?.bridgeResponded) {
+            throw Object.assign(new Error(err.message || '智能体本轮处理失败，请重试'),{status:err.status || 502});
+        }
         legacyQuarantined=true;
-        throw Object.assign(new Error('智能体连接失败或超时，本轮不补造结果；请检查并重启服务'),{status:502});
+        throw Object.assign(new Error('智能体连接失败或超时，本轮不补造结果；请点击「恢复连接」或重启服务'),{status:502});
     }finally{activeTurn=null;}
 }
 
 export const server = http.createServer(async (req,res) => {
     try {
         const ownOrigin = `http://${req.headers.host}`;
-        if (![`127.0.0.1:${PORT}`,`localhost:${PORT}`].includes(req.headers.host)
+        const hostAllowed = [`127.0.0.1:${PORT}`,`localhost:${PORT}`].includes(req.headers.host)
+            || (BIND_HOST === '0.0.0.0' && /^(127\.0\.0\.1|localhost)(:\d+)?$/.test(req.headers.host || ''));
+        if (!hostAllowed
             || (req.headers.origin && req.headers.origin !== ownOrigin)) return json(res,403,{ok:false,error:'请求来源不允许'});
         const url = new URL(req.url,ownOrigin);
         const pathname = decodeURIComponent(url.pathname);
         if (req.method === 'OPTIONS') { res.writeHead(204,{'Access-Control-Allow-Methods':'GET, POST, OPTIONS','Access-Control-Allow-Headers':'Content-Type'}); return res.end(); }
-        if (pathname === '/api/health') return json(res,200,{ok:true,port:PORT,clients:clients.size,epoch,busy:!!activeTurn,legacyQuarantined});
+        if (pathname === '/api/health') return json(res,200,{ok:!legacyQuarantined,port:PORT,clients:clients.size,epoch,busy:!!activeTurn,legacyQuarantined});
+        if (pathname === '/api/reset-quarantine' && req.method === 'POST') {
+            if (activeTurn || settingsBusy) return json(res,409,{ok:false,error:'请在本轮结束后恢复连接'});
+            legacyQuarantined = false;
+            return json(res,200,{ok:true,legacyQuarantined:false});
+        }
         if (pathname === '/api/memory' && req.method === 'POST') {
             if(activeTurn || settingsBusy)return json(res,409,{ok:false,error:'请在本轮对话结束后操作记忆'});
             const body=await readBody(req);
@@ -136,9 +154,9 @@ export const server = http.createServer(async (req,res) => {
             const b = await readBody(req), text = typeof (b.text ?? b.question) === 'string' ? (b.text ?? b.question).trim() : '';
             const tid = b.threadId || 'ui-default';
             if (!text || text.length > 6000 || !validThread(tid)) return json(res,400,{ok:false,error:'请输入有效消息和线程'});
-            if (activeTurn) return json(res,409,{ok:false,error:'上一轮仍在处理中，请稍候'});
+            if (activeTurn) return json(res,409,{ok:false,error:'上一轮/上一位体验者的回复仍在生成中，请稍候'});
             const run = startRun(text,b.source || 'ui',tid);
-            return json(res,200,{ok:true,runId:run.runId,clients:clients.size});
+            return json(res,200,{ok:true,runId:run.runId,clients:clients.size,quarantined:legacyQuarantined});
         }
         if (pathname === '/api/mine/turn' && req.method === 'POST') {
             const b=await readBody(req);
@@ -163,11 +181,14 @@ export const server = http.createServer(async (req,res) => {
             if(nextURL.protocol!=='https:' || nextURL.username || nextURL.password || typeof b.key!=='string' ||
                 b.key.length>4000 || typeof b.model!=='string' || !b.model.trim() || b.model.length>200)
                 return json(res,400,{ok:false,error:'请检查接口、Key 和模型名称'});
+            const trimmedKey = b.key.trim();
+            if (trimmedKey && !/^[\x21-\x7E]+$/.test(trimmedKey))
+                return json(res,400,{ok:false,error:'API Key 只能包含可见英文、数字或符号，请检查是否误粘了中文、空格或零宽字符'});
             if(nextURL.href !== 'https://api.moonshot.cn/anthropic/v1/messages' || b.model.trim() !== 'kimi-k3.1-pro-highspeed')return json(res,400,{ok:false,error:'此试用版仅允许 Kimi Highspeed'}); if(activeTurn || settingsBusy)return json(res,409,{ok:false,error:'请在本轮结束后修改设置'});
             settingsBusy=true;
             try {
-                await bridgeCall('/settings',{key:b.key.trim(),url:nextURL.href,model:b.model.trim()},10000);
-                configuredKey=!!b.key.trim();modelURL=nextURL.href;modelName=b.model.trim();
+                await bridgeCall('/settings',{key:trimmedKey,url:nextURL.href,model:b.model.trim()},10000);
+                configuredKey=!!trimmedKey;modelURL=nextURL.href;modelName=b.model.trim();
                 return json(res,200,{hasKey:configuredKey});
             } catch {return json(res,502,{ok:false,error:'模型设置未应用，请检查本机 Bridge'});}
             finally {settingsBusy=false;}
@@ -221,13 +242,17 @@ export const server = http.createServer(async (req,res) => {
             return json(res,200,{ok:true,epoch,...buffered(tid,url.searchParams.get('after') || '')});
         }
         if (pathname === '/api/mine/runs' && req.method === 'GET') {
-            const own=runs.filter(r=>r.threadId === threadOf(url));
+            const tid=threadOf(url);
+            if (!validThread(tid)) return json(res,400,{ok:false,error:'无效线程'});
+            const own=runs.filter(r=>r.threadId === tid);
             return json(res,200,{ok:true,current:runSummary(own[0]),previous:runSummary(own[1]),total:own.length});
         }
         if (pathname === '/api/mine/marks' && req.method === 'GET') {
+            const tid=threadOf(url);
+            if (!validThread(tid)) return json(res,400,{ok:false,error:'无效线程'});
             let marks=[];
             try { marks=(await readFile(MARKS_FILE,'utf8')).split(/\r?\n/).filter(Boolean).flatMap(l=>{try{return [JSON.parse(l)];}catch{return [];}}); } catch {}
-            return json(res,200,{ok:true,marks:marks.filter(m=>m.threadId === threadOf(url))});
+            return json(res,200,{ok:true,marks:marks.filter(m=>m.threadId === tid)});
         }
         if (pathname === '/api/mine/mark' && req.method === 'POST') {
             const b=await readBody(req);
@@ -269,7 +294,7 @@ export const server = http.createServer(async (req,res) => {
         json(res,err.status || (err.code === 'ENOENT' ? 404 : err instanceof URIError ? 400 : 500),{ok:false,error:err.status ? err.message : '服务暂时无法处理此请求'});
     }
 });
-server.listen(PORT,'127.0.0.1',()=>console.log(`MindTrace http://127.0.0.1:${PORT}/mine/ | Bridge ${BRIDGE}`));
+server.listen(PORT,BIND_HOST,()=>console.log(`MindTrace http://127.0.0.1:${PORT}/mind.html | Bridge ${BRIDGE}`));
 server.on('error',err=>{console.error(`服务无法启动：${err.code || 'unknown'}`);process.exitCode=1;});
 function close() { for(const c of clients)c.res.end(); server.close(()=>process.exit()); }
 process.on('SIGINT',close); process.on('SIGTERM',close);

@@ -31,13 +31,21 @@ def inside_directory(path):
 
 def main():
     import msvcrt
+    args = sys.argv[1:]
+    extras = args[3:]
+    prepared = (len(args) >= 3 and args[0] == "--prepared"
+                and len(set(extras)) == len(extras)
+                and set(extras) <= {"--smoke", "--warm-eco"})
+    if args and not prepared:
+        raise RuntimeError("Invalid Windows launch arguments.")
     if sys.version_info[:2] != (3, 14):
         raise RuntimeError('Python 3.14 is required. See README.md.')
-    node = find([[shutil.which('node')], [str(PROGRAM_FILES / 'nodejs' / 'node.exe')]],
+    node = args[1] if prepared else find([[shutil.which('node')], [str(PROGRAM_FILES / 'nodejs' / 'node.exe')]],
                 ['-p', "process.versions.node.split('.')[0]==='24'?process.execPath:(process.exit(1))"])
     if not node:
         raise RuntimeError('Node.js 24.x is required. See README.md.')
-    sp.run([sys.executable, '-I', '-B', str(PORTABLE / 'integrity.py'), 'verify'], check=True)
+    if not prepared:
+        sp.run([sys.executable, '-I', '-B', str(PORTABLE / 'integrity.py'), 'verify'], check=True)
     for directory in (TOOLS.parent, TOOLS, TOOLS / 'py314', ROOT / 'workdata' / 'judge'):
         inside_directory(directory)
     TOOLS.mkdir(parents=True, exist_ok=True)
@@ -49,15 +57,21 @@ def main():
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
             raise RuntimeError('This copy already has a running demo. Use its browser window.') from None
-        return launch(node)
+        return launch(node, args[2] if prepared else None, args[3:] if prepared else [])
 
-def launch(node):
+def launch(node, prepared_eco, flags):
     env_dir = TOOLS / 'py314'
     python = env_dir / 'Scripts' / 'python.exe'
-    if not python.is_file():
+    probe_args = ['-I', '-B', '-c', 'import sys;assert sys.version_info[:2]==(3,14);print(sys.executable)']
+    actual = find([[str(python)]], probe_args) if python.is_file() else None
+    if not actual:
+        if env_dir.exists():
+            stale = TOOLS / 'py314.stale'
+            if stale.exists():
+                shutil.rmtree(stale, ignore_errors=True)
+            env_dir.rename(stale)
         sp.run([sys.executable, '-I', '-B', '-m', 'venv', '--without-pip', str(env_dir)], check=True)
-    actual = find([[str(python)]],
-                  ['-I', '-B', '-c', 'import sys;assert sys.version_info[:2]==(3,14);print(sys.executable)'])
+        actual = find([[str(python)]], probe_args)
     if not actual:
         raise RuntimeError('Local Python could not start. Extract the ZIP into a new directory.')
     yaml_zip = PORTABLE / 'eco' / 'pyyaml-6.0.3-pure.zip'
@@ -73,7 +87,7 @@ def launch(node):
             inside_directory(out)
             out.parent.mkdir(parents=True, exist_ok=True)
             out.write_bytes(bundled.read(name))
-    py312 = find([[shutil.which('py'), '-3.12'], [shutil.which('python3.12')],
+    py312 = prepared_eco if prepared_eco is not None else find([[shutil.which('py'), '-3.12'], [shutil.which('python3.12')],
                   [str(LOCAL / 'Python' / 'pythoncore-3.12-64' / 'python.exe')],
                   [str(PROGRAMS / 'Python312' / 'python.exe')],
                   [str(Path.home() / 'AppData' / 'Roaming' / 'uv' / 'python' / 'cpython-3.12.16-windows-x86_64-none' / 'python.exe')]],
@@ -82,9 +96,31 @@ def launch(node):
     env['MT_PORTABLE_PYTHON'] = str(python)
     if py312:
         env['MT_ECO_PYTHON'] = py312
+        if '--warm-eco' in flags:
+            warm_fresh_eco_runtime(py312)
     else:
         print('Python 3.12 not found. The demo can open, but B may fall back. See README.md.', flush=True)
-    return sp.call([node, str(PORTABLE / 'launch.mjs'), '--judge'], env=env, cwd=ROOT)
+    check = sp.run([str(python), '-I', '-B', str(PORTABLE / 'judge_check.py')], cwd=ROOT, env={**env, 'MT_ECO_MODULE':'rag_guard','LITM_RAG':'1'})
+    if check.returncode:
+        if '--smoke' in flags:
+            return 1
+        print('WARNING: independent permission test failed. See README.md.', flush=True)
+    forward = ['--smoke'] if '--smoke' in flags else []
+    return sp.call([node, str(PORTABLE / 'launch.mjs'), '--judge', *forward], env=env, cwd=ROOT)
+
+
+def warm_fresh_eco_runtime(python):
+    # First launch of the freshly extracted Python may be slow on Windows.
+    # This only primes disk caches. The application must still check the actual
+    # read independently, with its unchanged timeout and degradation rules.
+    safe_env = {k: os.environ[k] for k in ('SYSTEMROOT', 'WINDIR', 'SystemRoot', 'PATH')
+                if k in os.environ}
+    try:
+        sp.run([python, '-I', '-S', '-B', str(PORTABLE / 'eco' / 'permission_worker.py')],
+               input=b'{"relative":"runtime/data/rag_chunks.jsonl"}\n',
+               stdout=sp.DEVNULL, stderr=sp.DEVNULL, timeout=6, cwd=ROOT, env=safe_env)
+    except (OSError, sp.TimeoutExpired):
+        pass
 
 if __name__ == '__main__':
     try:

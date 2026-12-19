@@ -105,9 +105,9 @@ def extract(key, model, enabled, spans):
         if stop=="stop":
             rows=_parse(item["message"]["content"],keys,spans,allowed)
             code="IDS_SELECTED" if rows else "NO_MATERIAL"
-    except OSError:
+    except (OSError,UnicodeEncodeError):
         code="TRANSPORT_ERROR"
-    except (ValueError,TypeError,AttributeError,KeyError):
+    except Exception:
         pass
     diag.entry_extract(code,int((time.monotonic()-started)*1000),stop,usage,phase="trace_cue_extract")
     return rows

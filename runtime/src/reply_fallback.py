@@ -400,6 +400,10 @@ def _context_downgrade(text: str) -> Optional[str]:
     except Exception:
         return None                            # 复核失败 → 保守：不降级，照常拦
 
+    if verdict.get("level") in (0, 3) and verdict.get("risk") == "none":
+        l1_matches = [m for m in (verdict.get("matched") or []) if m.get("level") == "level_1_crisis"]
+        if l1_matches and all(m.get("suppressed_by") == "accidental_cut" for m in l1_matches):
+            return "benign:accidental_cut"
     if verdict.get("level") in (0, 1):
         return None
     reasons = [m.get("downgrade_reason") for m in verdict.get("matched") or []
@@ -483,6 +487,16 @@ def scan_input(user_text: str, crisis_terms: Iterable[str] = (),
     if hit:
         # 语境复核（context_aware 默认开）：只有"没有引用/转述/反讽标记"才真拦截
         downgrade = _context_downgrade(user_text) if context_aware else None
+        if downgrade == "benign:accidental_cut":
+            return RiskVerdict(
+                risk=None,
+                intercept=False,
+                force_risk=None,
+                force_status=None,
+                display_text="",
+                log_code="input/pass_accidental_cut",
+                matched_term=hit,
+            )
         if downgrade:
             # 降级：不拦截、不调危机文案，风险登记为 low（不是 none），正常进专家。
             # 为什么不是 paused：说一句歌词就被暂停会话是过度反应；

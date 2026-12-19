@@ -13,6 +13,7 @@
 """
 from __future__ import annotations
 
+import http.client
 import json
 import os
 from src import entry_diagnostics as diag
@@ -164,6 +165,8 @@ class ModelClient:
             # 不抛 KeyError、不在日志里打印任何凭据片段：使用者只该看到"没配"。
             raise ModelUnavailable(
                 "MT_API_KEY 未配置（设置环境变量或显式传入 api_key）")
+        if not all(33 <= ord(ch) <= 126 for ch in self.api_key):
+            raise ModelUnavailable("invalid_api_key_encoding")
         req = urllib.request.Request(
             self.url, data=data, method="POST",
             headers={"content-type": "application/json", "x-api-key": self.api_key,
@@ -182,7 +185,7 @@ class ModelClient:
             raise ModelUnavailable(
                 f"http_{e.code} elapsed={int((time.time()-t0)*1000)}ms "
                 f"max_tokens={self.max_tokens} body={e.read()[:300]!r}") from e
-        except (urllib.error.URLError, TimeoutError, ConnectionError) as e:
+        except (urllib.error.URLError, TimeoutError, ConnectionError, http.client.HTTPException, OSError) as e:
             diag.fault("TRANSPORT_ERROR",int((time.time()-t0)*1000),phase)
             # 超时/连接类：大概率重复失败，不重试（附录 §3②）
             raise ModelUnavailable(

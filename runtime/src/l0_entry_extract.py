@@ -59,9 +59,9 @@ def extract(key, model, choices, *, timeout=12):
                     code, quote = "ID_SELECTED", choices[idx]
                 elif not value["has_action"] and idx == 0:
                     code = "NO_ACTION"
-    except (error.URLError, TimeoutError, ConnectionError, OSError):
+    except (error.URLError, TimeoutError, ConnectionError, OSError, UnicodeEncodeError):
         code = "TRANSPORT_ERROR"
-    except (ValueError, KeyError, AttributeError, TypeError):
-        pass
+    except Exception:
+        code = "INVALID_OUTPUT"
     diag.entry_extract(code, int((time.monotonic()-started)*1000), stop, usage)
     return quote

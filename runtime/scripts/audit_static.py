@@ -169,7 +169,7 @@ except Exception as e:
 print("== D · 业务资料库 ==")
 full = None
 for cand in (os.path.join(ROOT, "spec", "source", "完整版.md"),
-             r"C:\Users\HP\Desktop\来路MindTrace-业务资料库v1-完整版.md",
+             r"<LOCAL_USER_DIR>\Desktop\来路MindTrace-业务资料库v1-完整版.md",
              r"D:\来路\提交版\来路MindTrace-业务资料库v1-完整版.md"):
     if os.path.exists(cand):
         full = read(cand)

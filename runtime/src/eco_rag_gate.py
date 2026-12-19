@@ -12,7 +12,7 @@ import threading
 _ROOT = Path(__file__).resolve().parents[2]
 _ALLOWED = "runtime/data/rag_chunks.jsonl"
 _LOG = logging.getLogger("mindtrace.eco_rag")
-_TIMEOUT = 1.2
+_TIMEOUT = 5.0
 _LOCK = threading.Lock()
 _LAST = "not_checked"
 _COUNTS = {"allowed": 0, "denied": 0, "fallback": 0}

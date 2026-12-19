@@ -114,12 +114,23 @@ export class Scene3D {
 
         this.scene.add(this.shellGroup);
 
+        this.contextLost = false;
+        this.renderer.domElement.addEventListener('webglcontextlost', (e) => {
+            e.preventDefault();
+            this.contextLost = true;
+            this.onContextChange?.('lost');
+        });
+        this.renderer.domElement.addEventListener('webglcontextrestored', () => {
+            this.contextLost = false;
+            this.onContextChange?.('restored');
+        });
         window.addEventListener('resize', () => this.resize());
     }
 
     resize() {
         const w = this.container.clientWidth || window.innerWidth;
         const h = this.container.clientHeight || window.innerHeight;
+        if (w <= 0 || h <= 0) return;
         this.camera.aspect = w / h;
         this.camera.updateProjectionMatrix();
         this.renderer.setSize(w, h);
@@ -221,6 +232,7 @@ export class Scene3D {
     }
 
     render() {
+        if (this.contextLost) return;
         this.controls.update();
         this.composer.render();
     }

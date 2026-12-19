@@ -940,10 +940,10 @@ def assess(key,model,payload):
             if verified is not None:
                 code="REVIEW_LABELED"
                 return verified
-    except OSError as e:
+    except (OSError,UnicodeEncodeError) as e:
         code="TRANSPORT_ERROR"
         raise ModelUnavailable("summary_review_transport") from e
-    except (TypeError,AttributeError,ValueError,KeyError):
+    except Exception:
         pass
     finally:
         diag.entry_extract(code,int((time.monotonic()-start)*1000),stop,usage,phase="summary_review")

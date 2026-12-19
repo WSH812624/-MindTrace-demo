@@ -1,4 +1,4 @@
-<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>来路 MindTrace · 心智流动</title>
+<!doctype html><html lang="zh-CN"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Ccircle cx='16' cy='16' r='14' fill='%23112533' stroke='%2365d5eb' stroke-width='2'/%3E%3Ccircle cx='16' cy='16' r='5' fill='%2372e8c7'/%3E%3C/svg%3E"><title>来路 MindTrace · 心智流动</title>
 <script type="importmap">{"imports":{"three":"/mine/vendor/three/build/three.module.js","three/addons/":"/mine/vendor/three/examples/jsm/"}}</script>
 <link rel="stylesheet" href="/mind.css"></head><body>
 <div id="viewport"></div><div class="shade"></div>
@@ -83,14 +83,14 @@
   <div class="section-title">外部事件</div>
   <div class="bridge-state" id="bridge-state">SSE：未连接</div>
   <div class="hint" id="external-hint">
-    智能体接这里：<code id="api-hint">POST /api/event</code><br />
+    智能体接这里：<code id="api-hint">POST /api/mine/event</code><br />
     body: <code>{"node":"reason","intensity":0.9}</code>
   </div>
-</aside><main><section id="messages" aria-live="polite"><article class="welcome"><span>看见一句话背后的思绪</span><h1>是什么，让你这样想？</h1><p>和来路聊一聊，让思绪在脑图上慢慢展开。</p><button id="example">我为什么是人</button></article></section>
+</aside><main><section id="messages" aria-live="polite"><article class="welcome"><span>看见一句话背后的思绪</span><h1>是什么，让你这样想？</h1><p>和来路聊一聊，把说过的原话与系统的理解分开看。</p><button id="example">昨天排练，刚轮到我报幕，我就把话筒递给了搭档。本来该我先开口，最后一句也没说。</button></article></section>
 
 <form id="chat"><textarea id="input" aria-label="和来路对话" placeholder="说说你此刻的想法…" rows="1" maxlength="6000"></textarea><button id="send" type="submit" disabled>发送 ↑</button></form>
 <footer id="display-disclaimer">语言到脑区的概念示意 · 顺序仅为动画叙事 · 非脑测量或诊断 <button id="report-export" type="button">导出本次记录</button></footer></main>
-<details id="settings" open><summary>⚙ 模型设置 <span id="key-status">未配置</span></summary><form id="key-form"><label>API Key<input id="api-key" type="password" autocomplete="off" placeholder="填写你的 Key"></label><label>接口地址<input id="api-url" value="https://api.moonshot.cn/anthropic/v1/messages" readonly></label><label>模型<input id="model" value="kimi-k3.1-pro-highspeed" readonly></label><small>EX124 · Kimi Highspeed。Key 仅保留在本地服务内存，重启后重新填写。</small><button>应用设置</button><button type="button" id="clear-key">清除 Key</button><p id="key-feedback"></p></form></details>
+<details id="settings" open><summary>⚙ 模型设置 <span id="key-status">未配置</span></summary><form id="key-form"><label>API Key<input id="api-key" type="password" autocomplete="off" placeholder="填写你的 Key"></label><label>接口地址<input id="api-url" value="https://api.moonshot.cn/anthropic/v1/messages" readonly></label><label>模型<input id="model" value="kimi-k3.1-pro-highspeed" readonly></label><small>Kimi K3.1 Pro Highspeed（主对话走 /anthropic/v1/messages，辅助结构化核验走 /v1/chat/completions）。Key 仅保留在本地服务内存，重启后重新填写。</small><button>应用设置</button><button type="button" id="clear-key">清除 Key</button><button type="button" id="reset-conn" hidden>恢复连接</button><p id="key-feedback"></p></form></details>
 <div class="view-controls"><button id="reset">复位视角</button></div>
 <dialog id="note-dialog"><form id="note-form"><h2>个人笔记</h2><p>这是你自己的补充，不代表后端确认，也不会自动点亮站点。</p><label for="note-node">站点</label><select id="note-node"></select><label for="note-text">写一句</label><textarea id="note-text" maxlength="300" rows="4"></textarea><p id="note-status" role="status"></p><button type="submit">保存笔记</button><button type="button" id="note-cancel">取消</button></form></dialog>
 <script type="module" src="/mind.js"></script></body></html>

@@ -170,7 +170,7 @@ def extract(key,model,payload):
         if item["finish_reason"]!="stop":
             raise ValueError("unfinished")
         return json.loads(item["message"]["content"])
-    except (OSError,ValueError,KeyError,TypeError) as exc:
+    except Exception as exc:
         raise ModelUnavailable("deep_inference_unavailable") from exc
     finally:
         diag.entry_extract("DEEP_INFERENCE_ATTEMPT",int((time.monotonic()-started)*1000),None,None,phase="deep_inference")

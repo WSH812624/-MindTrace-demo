@@ -162,7 +162,7 @@ class CountingClient:
         return self.client.call(*args, **kwargs)
 
 def valid_id(value):
-    return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,80}', value)
+    return isinstance(value, str) and re.fullmatch(r'[A-Za-z0-9_-]{1,64}', value)
 
 def contrast(state):
     # Keep the existing display contract, expose only confirmed sampling.
@@ -178,7 +178,7 @@ class Application:
         self.client = CountingClient(model) if maximum is None else BudgetClient(model, maximum)
         self.memory = PersonalMemoryStore(memory_root or Path(storage).parent / (Path(storage).name + '_memory'), enabled=True, allow_cross_session=False, allow_edit=False)
         from src.multisession import MultiSessionService
-        self.multi = MultiSessionService(Path(storage).parent / "preview.sqlite3", None, allow_theme_recall=False)
+        self.multi = MultiSessionService(Path(storage).parent / "preview.sqlite3", None, allow_theme_recall=False, scope_risk_by_thread=True)
         self.owner = 'local-web-user'  # Local single-user service; never accept a caller-selected owner.
         if os.getenv("MT_PERSONAL_MEMORY")=="1" and not self.memory._path(self.owner).exists():
             self.memory.set_enabled(self.owner,True)
@@ -216,9 +216,12 @@ class Application:
             raise ValueError('模型接口必须为 HTTPS')
         if len(key) > 4000 or not model.strip() or len(model) > 200:
             raise ValueError('模型设置格式无效')
+        stripped_key = key.strip()
+        if stripped_key and not all(33 <= ord(ch) <= 126 for ch in stripped_key):
+            raise ValueError('API Key 只能包含可见英文、数字或符号，请检查是否误粘了中文或不可见字符')
         with self.lock:
-            self.has_key = bool(key.strip())
-            self.client.client = ModelClient(api_key=key.strip() or 'not-configured', url=url, model=model)
+            self.has_key = bool(stripped_key)
+            self.client.client = ModelClient(api_key=stripped_key or 'not-configured', url=url, model=model)
             self.engine = Orchestrator(self.store, build_experts(self.client, offer_object_ids=self.offer_object_ids), personal_memory=self.memory) if self.has_key else None
 
             self.multi.orchestrator=self.engine
@@ -325,12 +328,6 @@ def main():
     ui = os.environ.get('MT_UI', 'http://127.0.0.1:8136')
     maximum = os.environ.get('MT_WEB_MAX_CALLS', 'unlimited')
     app = Application(Path(os.environ.get('MT_WEB_STORAGE', str(ROOT / 'workspace/web_sessions'))), None if maximum == 'unlimited' else int(maximum), offer_object_ids=True)
-    # Judge startup only: verify the existing cold RAG path, without a model or turn.
-    judge_rag_chunks = None
-    if os.environ.get('MT_JUDGE_RAG_WARMUP') == '1' and os.environ.get('MT_ECO_MODULE') == 'rag_guard':
-        from src import rag_store
-        if rag_store.enabled():
-            judge_rag_chunks = len(rag_store.chunks())
     fingerprint = hashlib.sha256()
     for folder in ('src', 'spec/prompts', 'knowledge'):
         for p in sorted((ROOT / folder).rglob('*')):
@@ -351,8 +348,6 @@ def main():
                 if self.path == '/health?eco=1' or os.getenv('MT_ECO_MODULE') == 'rag_guard':
                     from src import eco_rag_gate
                     eco = {'ecosystem': {'ragGuard': eco_rag_gate.health()}}
-                if judge_rag_chunks is not None:
-                    eco['judgeRagChunks'] = judge_rag_chunks
                 return self.reply(200, {'ok':True,'mode':app.backend_mode,'hasKey':app.has_key,'runtime':str(ROOT),
                                        'version':fingerprint.hexdigest(),
                                        'traceFirstHandoff':os.environ.get('MT_TRACE_FIRST_HANDOFF') == '1',
@@ -389,7 +384,8 @@ def main():
                     for event in out.get('events',[]):
                         try:
                             req=urllib.request.Request(ui+'/api/mine/event',data=json.dumps(event).encode(),headers={'Content-Type':'application/json'})
-                            with urllib.request.urlopen(req,timeout=3) as response:
+                            opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
+                            with opener.open(req,timeout=3) as response:
                                 event['delivered']=json.load(response).get('accepted',0)>0
                         except Exception: event['delivered']=False
                     return self.reply(200,out)

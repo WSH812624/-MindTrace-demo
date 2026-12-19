@@ -194,9 +194,9 @@ def extract(key,model,plan_data):
         stop=item["finish_reason"]
         if stop=="stop":
             rows,code=_decode(json.loads(item["message"]["content"]),plan_data)
-    except OSError:
+    except (OSError,UnicodeEncodeError):
         code="TRANSPORT_ERROR"
-    except (ValueError,TypeError,KeyError,AttributeError):
+    except Exception:
         pass
     diag.entry_extract(code,int((time.monotonic()-started)*1000),stop,usage,phase="deep_entry_extract")
     return rows,code

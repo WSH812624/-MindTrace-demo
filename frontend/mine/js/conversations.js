@@ -1,7 +1,7 @@
 /** Browser conversation archive. IDs are the existing Python thread IDs. */
 export const CONVERSATION_STORAGE_KEY='mindtrace.conversations.v1';
 const validMessage=m=>m && ['user','assistant'].includes(m.role) && typeof m.text==='string' && typeof m.error==='boolean';
-const validConversation=c=>c && typeof c.id==='string' && /^[\w-]{1,80}$/.test(c.id)
+const validConversation=c=>c && typeof c.id==='string' && /^[\w-]{1,64}$/.test(c.id)
  && typeof c.title==='string' && Number.isFinite(Date.parse(c.createdAt)) && Number.isFinite(Date.parse(c.updatedAt))
  && Array.isArray(c.messages) && c.messages.every(validMessage);
 export class ConversationStore {

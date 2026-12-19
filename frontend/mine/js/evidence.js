@@ -1,6 +1,6 @@
 /** Display policy, not an inference engine. Never invent evidence or confirmation. */
 const USER_NODES = new Set(['hear','act','scene','memory','feel','thought','rule','core']);
-const INTERNAL = /\b(?:L[0-6]|handoff|archetype|UPSTREAM)\b|五型|图式|镜像师|溯源师|愈疗师|叙事师|规划师|总调度|第[一二三四五六]层/iu;
+const INTERNAL = /\b(?:L[0-6]|handoff|archetype|UPSTREAM)\b|五型|镜像师|溯源师|愈疗师|叙事师|规划师|总调度/iu;
 export function publicReply(reply, publicInfo=false) {
     const text = typeof reply === 'string' ? reply : '';
     const inspected = publicInfo ? text.replace(/镜像师|溯源师|愈疗师|叙事师|规划师/g,'') : text;

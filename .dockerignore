@@ -297,3 +297,8 @@
 !portable/profile.json
 !portable/launch.mjs
 !portable/integrity.py
+!runtime/src/eco_rag_gate.py
+!portable/eco/permission_worker.py
+!portable/eco/openjiuwen-0.1.22-py3-none-any.whl
+!portable/eco/pyyaml-6.0.3-pure.zip
+!portable/eco/README.md

@@ -6,6 +6,7 @@ root=Path(__file__).resolve().parent.parent
 manifest=root/'portable/package.sha256.json'
 # Mutable areas are never hashed or distributed as payload (empty dirs need not be listed).
 excluded={'workdata','.venv','.pytest_cache','__pycache__','.git','.mypy_cache'}
+ignored_os_files={'desktop.ini','thumbs.db','.ds_store','ehthumbs.db'}
 def sensitive(rel):
     p=PurePosixPath(rel);name=p.name.casefold()
     return (name in {'.env','.env.local','credentials.json','secrets.json'} or name.endswith(('.db','.sqlite','.sqlite3','.db-wal','.db-shm','-wal','-shm','.log','.pem','.key','.pfx','.pyc')) or any(a in {'private','raw','rawlogs'} for a in (s.casefold() for s in p.parts)))
@@ -18,6 +19,7 @@ def inputs():
         b=Path(base);dirs[:]=[x for x in dirs if x.casefold() not in excluded]
         for x in dirs:audit_path(b/x)
         for n in files:
+            if n.casefold() in ignored_os_files:continue
             p=b/n;rel=p.relative_to(root).as_posix()
             if p==manifest or rel=='SHA256SUMS.txt':continue
             audit_path(p)

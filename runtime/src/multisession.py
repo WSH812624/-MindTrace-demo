@@ -114,12 +114,18 @@ class _Background:
 
 
 class MultiSessionService:
-    def __init__(self, path, orchestrator, enabled=None, budget=600, expiry_days=14, *, allow_theme_recall=True):
+    def __init__(self, path, orchestrator, enabled=None, budget=600, expiry_days=14, *, allow_theme_recall=True, scope_risk_by_thread=False):
         self.path, self.orchestrator = Path(path), orchestrator
         self.allow_theme_recall = bool(allow_theme_recall)
+        self.scope_risk_by_thread = bool(scope_risk_by_thread)
         self.enabled, self.budget, self.expiry_days = enabled, int(budget), int(expiry_days)
         if self.budget < 256 or self.expiry_days < 1:
             raise ValueError("invalid background settings")
+    def _safety_key(self, user_id, thread_id):
+        if not self.scope_risk_by_thread:
+            return user_id
+        digest = hashlib.sha256((user_id + "\0" + thread_id).encode()).hexdigest()[:32]
+        return f"t_{digest}"
     @property
     def feature_enabled(self):
         return self.enabled if self.enabled is not None else os.environ.get("MT_MULTISESSION", "0") == "1"
@@ -426,12 +432,13 @@ class MultiSessionService:
         previous = None
         try:
             # Persist newly detected risk before model execution, even if later generation fails.
+            safety_key = self._safety_key(user_id, thread_id)
             with self.transaction() as db:
                 self._user(db, user_id)
                 level = classify(user_text, load_lexicon())["level"]
-                risk = db.execute("SELECT * FROM risk_state WHERE user_id=?", (user_id,)).fetchone()
+                risk = db.execute("SELECT * FROM risk_state WHERE user_id=?", (safety_key,)).fetchone()
                 if level == 1:
-                    self._risk(db, user_id, "high", "aborted")
+                    self._risk(db, safety_key, "high", "aborted")
                     # Deterministic crisis path: no generation, thread lock or personal-memory lock.
                     active = db.execute("SELECT * FROM sessions WHERE user_id=? AND thread_id=?", (user_id, thread_id)).fetchone()
                     bound = active["theme_id"] if active else theme_id
@@ -448,15 +455,15 @@ class MultiSessionService:
                     self._audit(db, user_id, "crisis_intercept", thread_id)
                     return dict(reply=reply, route="intercept", state=state)
                 elif level == 2 and (not risk or risk["level"] != "high"):
-                    self._risk(db, user_id, "low", "paused")
+                    self._risk(db, safety_key, "low", "paused")
                 from src.safety_check import pending_kinds, clarification_result
-                check = db.execute("SELECT kinds,version FROM safety_checks WHERE user_id=?", (user_id,)).fetchone()
+                check = db.execute("SELECT kinds,version FROM safety_checks WHERE user_id=?", (safety_key,)).fetchone()
                 prior_kinds = json.loads(check["kinds"]) if check else []
                 pending = pending_kinds(user_text, prior_kinds)
                 if pending != prior_kinds:
                     db.execute("INSERT INTO safety_checks VALUES(?,?,1) ON CONFLICT(user_id) DO UPDATE SET kinds=excluded.kinds,version=safety_checks.version+1",
-                               (user_id, json.dumps(pending)))
-                check = db.execute("SELECT version FROM safety_checks WHERE user_id=?", (user_id,)).fetchone()
+                               (safety_key, json.dumps(pending)))
+                check = db.execute("SELECT version FROM safety_checks WHERE user_id=?", (safety_key,)).fetchone()
                 check_version = check[0] if check else 0
                 if pending and level not in (1, 2) and (not risk or (risk["level"] not in ("low", "high") and risk["status"] not in ("paused", "aborted"))):
                     active = db.execute("SELECT * FROM sessions WHERE user_id=? AND thread_id=?", (user_id, thread_id)).fetchone()
@@ -487,7 +494,7 @@ class MultiSessionService:
                     state = json.loads(row["state_json"]) if row else empty_state()
                     if not isinstance(state, dict) or not all(k in state for k in ("risk", "status", "cycle", "layer", "dialog")):
                         raise sqlite3.DatabaseError("invalid stored state")
-                    risk = db.execute("SELECT * FROM risk_state WHERE user_id=?", (user_id,)).fetchone()
+                    risk = db.execute("SELECT * FROM risk_state WHERE user_id=?", (safety_key,)).fetchone()
                     if risk:
                         if risk["level"] not in ("none", "low", "high") or risk["status"] not in ("none", "paused", "aborted"):
                             raise sqlite3.DatabaseError("invalid global safety state")
@@ -518,7 +525,7 @@ class MultiSessionService:
                 result = engine.run_turn(thread_id, user_text, memory_user_id=memory_user_id, background=background)
                 with self.transaction() as db:
                     current_row = db.execute("SELECT state_json FROM sessions WHERE user_id=? AND thread_id=?", (user_id, thread_id)).fetchone()
-                    latest_check = db.execute("SELECT kinds,version FROM safety_checks WHERE user_id=?", (user_id,)).fetchone()
+                    latest_check = db.execute("SELECT kinds,version FROM safety_checks WHERE user_id=?", (safety_key,)).fetchone()
                     if (latest_check["version"] if latest_check else 0) != check_version:
                         # A result generated before a new safety question must not publish.
                         # The pending question remains durable; retry after clarification.
@@ -528,7 +535,7 @@ class MultiSessionService:
                         current_theme = db.execute("SELECT status FROM themes WHERE user_id=? AND theme_id=?", (user_id, theme_id)).fetchone()
                         if not current_theme or current_theme[0] == "closed":
                             raise sqlite3.DatabaseError("theme removed or closed during generation")
-                    latest = db.execute("SELECT * FROM risk_state WHERE user_id=?", (user_id,)).fetchone()
+                    latest = db.execute("SELECT * FROM risk_state WHERE user_id=?", (safety_key,)).fetchone()
                     if (latest["version"] if latest else 0) != (risk["version"] if risk else 0):
                         # Never publish or save a model result computed against an obsolete safety epoch.
                         if latest and (latest["level"] == "high" or latest["status"] in ("paused", "aborted")):
@@ -550,7 +557,7 @@ class MultiSessionService:
                     if final.get("risk") in ("none", "low", "high"):
                         status = final.get("status") if final.get("status") in ("paused", "aborted") else "none"
                         if not risk or (risk["level"], risk["status"]) != (final["risk"], status):
-                            self._risk(db, user_id, final["risk"], status)
+                            self._risk(db, safety_key, final["risk"], status)
                     db.execute("INSERT INTO sessions VALUES(?,?,?,?,?) ON CONFLICT(user_id,thread_id) DO UPDATE SET state_json=excluded.state_json,entry_type=excluded.entry_type",
                                (user_id, thread_id, theme_id, entry_type, json.dumps(final, ensure_ascii=False)))
                     self._update_digest(db, user_id, theme_id, result, user_text)

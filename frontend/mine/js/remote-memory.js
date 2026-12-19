@@ -13,7 +13,7 @@ export function bindRemoteMemories(LocalStore){
  const $=id=>document.getElementById(id),form=$('memory-form'),status=$('memory-status'),api=new MemoryAPI();
  let rows=[],editing=null,busy=false,legacy=null,editingItem=null,capabilities={};
  const hint=form.parentElement.querySelector('.memory-hint');
- hint.textContent='保存在本机后端。总开关默认关闭；开启后，符合门控的少量记忆可能随对话发送给你配置的模型服务。交付版暂不支持跨会话读取或编辑记忆；同一会话仍可使用已授权的记忆。删除只清记忆库，不删除已有对话、浏览器旧记录或备份。';
+ hint.textContent='保存在本机后端。总开关默认开启（可在下方随时关闭）；开启后，符合门控的少量记忆可能随对话发送给你配置的模型服务。交付版暂不支持跨会话读取或编辑记忆；同一会话仍可使用已授权的记忆。删除只清记忆库，不删除已有对话、浏览器旧记录或备份。';
  const el=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
  const enabled=el('input');enabled.type='checkbox';enabled.id='memory-enabled';
  const enabledLabel=el('label','允许智能体使用个人记忆（仅本机单用户）');enabledLabel.prepend(enabled);form.before(enabledLabel);

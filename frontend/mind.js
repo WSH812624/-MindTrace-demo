@@ -14,7 +14,7 @@ import {ConversationStore} from './mine/js/conversations.js';
 const $=id=>document.getElementById(id);
 const params=new URLSearchParams(location.search);
 let scene,network,config,review,eventBridge,lastPath,lastReply='',currentText='',runId=null;
-let pathLines=[],timeline,busy=false,rotation=false,threadId=crypto.randomUUID(),observed=[];
+let pathLines=[],timeline,busy=false,bootReady=false,rotation=false,threadId=crypto.randomUUID(),observed=[];
 let speed=1,decay=.965,edgesVisible=true;
 const activity=new Map();
 let personalNotes={};
@@ -153,7 +153,8 @@ function message(role,text,error=false,persist=true,speaker=null) {
 }
 function stopAnimation() {
     timeline?.stop();activity.clear();
-    pathLines.forEach(line=>{scene.scene.remove(line);line.geometry.dispose();line.material.dispose();});pathLines=[];
+    if(scene?.scene){pathLines.forEach(line=>{scene.scene.remove(line);line.geometry.dispose();line.material.dispose();});}
+    pathLines=[];
     document.querySelectorAll('.region.active,.journey .active').forEach(e=>e.classList.remove('active'));
     network?.clearPulses();
 }
@@ -161,10 +162,12 @@ function play(path) {
     if(busy)return;
     stopAnimation();lastPath=path;
     $('data-source').textContent=(path.runtime ? path.runtime+' · ' : '')+path.source+(path.steps.length>1 ? ' · 连线仅为展示顺序' : '');
-    for(let i=1;i<path.steps.length;i++) {
-        const a=network.nodes.get(path.steps[i-1].id),b=network.nodes.get(path.steps[i].id);if(!a||!b)continue;
-        const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a.pos,b.pos]),new THREE.LineBasicMaterial({color:0x6ad8f0,transparent:true,opacity:.3,depthTest:false}));
-        line.visible=edgesVisible;scene.scene.add(line);pathLines.push(line);
+    if(scene && network){
+        for(let i=1;i<path.steps.length;i++) {
+            const a=network.nodes.get(path.steps[i-1].id),b=network.nodes.get(path.steps[i].id);if(!a||!b)continue;
+            const line=new THREE.Line(new THREE.BufferGeometry().setFromPoints([a.pos,b.pos]),new THREE.LineBasicMaterial({color:0x6ad8f0,transparent:true,opacity:.3,depthTest:false}));
+            line.visible=edgesVisible;scene.scene.add(line);pathLines.push(line);
+        }
     }
     review.showPath(path);
     timeline.play(path.steps);
@@ -190,7 +193,7 @@ function connectEvents() {
     },{threadId});eventBridge.connect();
 }
 async function send(text) {
-    text=String(text||'').trim();if(busy || !text || !network)return;
+    text=String(text||'').trim();if(busy || !text || !bootReady)return;
     busy=true;$('send').disabled=true;$('new').disabled=true;$('conversation-select').disabled=true;
     const previousRun=runId, previousObserved=observed, draft=$('input').value;
     const userBubble=message('user',text,false,false);
@@ -207,6 +210,7 @@ async function send(text) {
             $('status').textContent=(result.error || '未发送')+'。草稿已保留。';
             return;
         }
+        if((response.status===503 || response.status===502) && $('reset-conn')){$('reset-conn').hidden=false;}
         if(outcome!=='accepted')throw new Error('暂未收到本轮结果');
         accepted=true;
         if(historyAvailable){try{conversations.append(threadId,'user',text);}catch(e){conversationError(e);}}
@@ -238,7 +242,15 @@ $('chat').onsubmit=e=>{e.preventDefault();send($('input').value);};
 $('input').onkeydown=e=>{if(e.key==='Enter'&&!e.shiftKey&&!e.isComposing){e.preventDefault();send($('input').value);}};
 $('messages').addEventListener('click',e=>{if(e.target.closest('#example'))send(e.target.closest('#example').textContent);});
 $('new').onclick=()=>{
-    if(busy || !historyAvailable || !persistConversation())return;
+    if(busy)return;
+    if(!historyAvailable){
+        stopAnimation();review.reset();$('messages').replaceChildren();
+        threadId=crypto.randomUUID();diag.threadId=threadId;runId=null;observed=[];currentText='';lastReply='';lastPath=null;personalNotes={};previousSpeaker=null;$('input').value='';
+        if(welcomeTemplate)$('messages').append(welcomeTemplate.cloneNode(true));
+        syncProgress();connectEvents();$('status').textContent='新对话已开始（未启用浏览器历史存储）';
+        return;
+    }
+    if(!persistConversation())return;
     try{restoreConversation(conversations.create());message('assistant','新对话已开始。此刻，你想聊些什么？');persistConversation();}catch(e){conversationError(e);}
 };
 $('conversation-select').onchange=()=>{
@@ -260,10 +272,11 @@ async function settings(clear=false) {
     const response=await fetch('/api/settings',{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify({key:clear?'':$('api-key').value,url:$('api-url').value,model:$('model').value})});
     const result=await response.json();if(!response.ok)throw new Error(result.error);
     $('api-key').value='';$('key-status').textContent=result.hasKey?'已配置':'未配置';
-    $('key-feedback').textContent=result.hasKey?'已应用，下一轮连接模型。':'已清除，下一轮运行确定性规则。';
+    $('key-feedback').textContent=result.hasKey?'已应用，下一轮连接模型。':'已清除，需重新填写 Kimi Key 才能继续对话。';
 }
 $('key-form').onsubmit=async e=>{e.preventDefault();try{await settings();}catch(e){$('key-feedback').textContent=e.message;}};
 $('clear-key').onclick=async()=>{try{await settings(true);}catch(e){$('key-feedback').textContent=e.message;}};
+if($('reset-conn'))$('reset-conn').onclick=async()=>{try{const r=await fetch('/api/reset-quarantine',{method:'POST'});const d=await r.json();if(!r.ok||!d.ok)throw new Error(d.error||'恢复失败');$('reset-conn').hidden=true;$('key-feedback').textContent='已恢复连接，可继续对话。';$('status').textContent='已恢复连接';}catch(e){$('key-feedback').textContent=e.message;}};
 $('open-note').onclick=()=>{
     const node=lastPath?.steps.at(-1)?.id || config.nodes[0].id;
     $('note-node').value=node;$('note-text').value=personalNotes[node] || '';$('note-status').textContent='';$('note-dialog').showModal();
@@ -287,20 +300,33 @@ async function boot() {
     document.querySelector('.aside-title').textContent='脑区图谱 · 示意';
     document.querySelector('aside>p').textContent='点击查看空间位置，非测量';
     $('data-source').textContent='解剖示意 · 路径为解释性推测，非测量';
-    scene=new Scene3D($('viewport'));const shell=await scene.loadShell((p,text)=>$('status').textContent=text);
-    network=new NetworkView(scene.scene,config,shell.matrix);network.setEdgesVisible(edgesVisible);
+    let webglNotice='';
+    try {
+        scene=new Scene3D($('viewport'));
+        scene.onContextChange=state=>{$('status').textContent=state==='lost'?'3D 渲染上下文已中断（纯文字对话仍正常）':'3D 渲染上下文已恢复';};
+        const shell=await scene.loadShell((p,text)=>$('status').textContent=text);
+        network=new NetworkView(scene.scene,config,shell.matrix);network.setEdgesVisible(edgesVisible);
+        network.glowSpread=Number($('s-spread').value);
+        network.nodes.forEach(n=>{n.core.geometry=n.core.geometry.clone();n.core.geometry.scale(.48,.48,.48);});
+    } catch (err) {
+        scene=null;network=null;diag.errors.push('webgl_fallback: '+err.message);
+        webglNotice='3D 脑图暂不可用（文字对话与卷宗正常）';
+        $('viewport').textContent='';
+        const fallback=document.createElement('div');
+        fallback.style.cssText='padding:24px;color:#8aa7b7;font-size:12px;text-align:center;';
+        fallback.textContent=webglNotice;
+        $('viewport').append(fallback);
+    }
     timeline=new PathTimeline({
         activate:index=>{const step=lastPath.steps[index];$('region-'+step.id)?.classList.add('active');review.highlight(index);activity.set(step.id, typeof step.intensity==='number' ? step.intensity : 0.7);},
-        travel:(from,to,duration)=>network.spawnPulse(from,to,.8,duration)
+        travel:(from,to,duration)=>network?.spawnPulse(from,to,.8,duration)
     });
     review=new ReviewPanel(config,{
         play,replay:()=>lastPath&&play({...lastPath,source:'本次记录重播'}),stop:stopAnimation,
-        parameter:(name,value)=>{if(name==='decay')decay=value;if(name==='spread')network.glowSpread=value;if(name==='speed')speed=value;if(name==='blum')scene.setBloom(value);},
-        toggle:(name,on)=>{if(name==='shell')scene.setShellVisible(on);if(name==='edges'){edgesVisible=on;pathLines.forEach(l=>l.visible=on);network.setEdgesVisible(on);}if(name==='labels')network.setLabelsVisible(on);if(name==='rotate'){rotation=on;scene.setAutoRotate(on);}}
+        parameter:(name,value)=>{if(name==='decay')decay=value;if(name==='spread'&&network)network.glowSpread=value;if(name==='speed')speed=value;if(name==='blum'&&scene)scene.setBloom(value);},
+        toggle:(name,on)=>{if(name==='shell'&&scene)scene.setShellVisible(on);if(name==='edges'){edgesVisible=on;pathLines.forEach(l=>l.visible=on);network?.setEdgesVisible(on);}if(name==='labels'&&network)network.setLabelsVisible(on);if(name==='rotate'&&scene){rotation=on;scene.setAutoRotate(on);}}
     });
-    network.glowSpread=Number($('s-spread').value);
     document.querySelector('[data-toggle=dev]').hidden=params.get('debug')!=='1';
-    network.nodes.forEach(n=>{n.core.geometry=n.core.geometry.clone();n.core.geometry.scale(.48,.48,.48);});
     config.nodes.forEach(node=>{
         const button=document.createElement('button');button.className='region';button.id='region-'+node.id;button.style.setProperty('--color',node.color);
         const dot=document.createElement('i'),label=document.createElement('span'),side=document.createElement('em');label.textContent=node.label;
@@ -310,10 +336,13 @@ async function boot() {
     });
     const state=await fetch('/api/settings').then(r=>r.json());$('key-status').textContent=state.hasKey?'已配置':'未配置';$('api-url').value=state.url;$('model').value=state.model;
     try{conversations=new ConversationStore(globalThis.localStorage);const current=conversations.current();historyAvailable=true;restoreConversation(current);}catch(e){conversationError(e);syncProgress();connectEvents();renderConversationPicker();}
-    $('conversation-select').disabled=!historyAvailable;$('send').disabled=false;$('new').disabled=!historyAvailable;
-    if(!$('messages').children.length)$('status').textContent=state.hasKey?'模型已配置 · 等待输入':'确定性规则就绪 · 未调用模型';diag.ready=true;
+    $('conversation-select').disabled=!historyAvailable;$('send').disabled=false;$('new').disabled=false;
+    bootReady=true;
+    if(webglNotice)$('status').textContent=webglNotice;
+    else if(!$('messages').children.length)$('status').textContent=state.hasKey?'模型已配置 · 等待输入':'未配置 Key · 请在左下角「模型设置」填写 Kimi Key';
+    diag.ready=true;
     let previous=performance.now();
-    function frame(now){const dt=Math.min((now-previous)/1000,.05);previous=now;activity.forEach((v,k)=>activity.set(k,Math.max(.35,v*Math.pow(decay,dt*60*speed))));network.update(dt*speed);timeline.update(dt*speed);network.applyActivity({get:id=>activity.get(id)||0});scene.render();requestAnimationFrame(frame);}requestAnimationFrame(frame);
+    function frame(now){const dt=Math.min((now-previous)/1000,.05);previous=now;if(scene&&network&&!document.hidden){activity.forEach((v,k)=>activity.set(k,Math.max(.35,v*Math.pow(decay,dt*60*speed))));network.update(dt*speed);timeline.update(dt*speed);network.applyActivity({get:id=>activity.get(id)||0});scene.render();}requestAnimationFrame(frame);}requestAnimationFrame(frame);
     window.__mindtrace={send,diag,get notes(){return {...personalNotes};},get path(){return lastPath;},get busy(){return busy;},get bridge(){return eventBridge;},get network(){return network;},get config(){return config;},get reply(){return lastReply;}};
 }
 window.addEventListener('pagehide',()=>{if(historyAvailable)persistConversation();eventBridge?.disconnect();stopAnimation();});

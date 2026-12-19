@@ -53,7 +53,7 @@ import re
 import sys
 
 # ---------------------------------------------------------------- 路径配置
-PROJECT = r"C:\Users\HP\.jiuwenswarm\agent\workspace\work\来路·"
+PROJECT = r"<LOCAL_USER_DIR>\.jiuwenswarm\agent\workspace\work\来路·"
 SPEC_V2 = os.path.join(PROJECT, "spec", "04-人味协议与话术对照.v2.md")
 SPEC_V3 = os.path.join(PROJECT, "spec", "04-人味协议与话术对照.v3.md")
 # 唯一事实源：优先 v3，找不到才回落 v2（v3 = v2 + 语境依赖词规则块，见 CHANGELOG-04-v3.md）
@@ -67,7 +67,7 @@ ROLE_SPLIT_DIRS = [
     os.path.join(PROJECT, "spec", "source", "02-五专家提示词"),   # 复原镜像里的六份（首选）
     os.path.join(PROJECT, "spec", "prompts"),                    # 改过的提示词副本（若已落盘）
     os.path.join(PROJECT, "spec", "source"),                     # 复原镜像根
-    r"C:\Users\HP\Desktop\来路-六份提示词",                        # 原始桌面目录（已不存在，兜底）
+    r"<LOCAL_USER_DIR>\Desktop\来路-六份提示词",                        # 原始桌面目录（已不存在，兜底）
 ]
 ROLE_SPLIT_FILES = {
     "mirror": "1-镜像师.md",
