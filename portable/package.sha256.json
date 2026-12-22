@@ -19,12 +19,12 @@
       "sha256": "2d1dfa2fdaf438e4463cdf330fe100acec4a60a506814e293bbcd224549d3ab8"
     },
     "01-启动稳定版.cmd": {
-      "bytes": 368,
-      "sha256": "3cdb7171155e350d1743d1c24bb798f2b557a9e6bc3882d16561e718fcd47097"
+      "bytes": 378,
+      "sha256": "eee36b70f3c28d0e7b01e3b8d94e73ce9bff085421c2c742c3869570b10f7d18"
     },
     "02-空目录离线自检.cmd": {
-      "bytes": 93,
-      "sha256": "fcb88715aedf326bf367bef7092573071131addd7e16e710b18f81b66617e649"
+      "bytes": 87,
+      "sha256": "a04013a0ecd8a85638ce7ca402a5d374a410e6fc47b29156dff59d0555c48863"
     },
     "Dockerfile": {
       "bytes": 1566,
@@ -44,7 +44,7 @@
     },
     "README.md": {
       "bytes": 3230,
-      "sha256": "6bd4d9c824bd03700c70ae976ff37c6d39a33dd7e5c580d010abb9eb9c973261"
+      "sha256": "db9b8f29caf9c560821de8da8f3a574110fc5cd25dba9463741e667e0d4c7586"
     },
     "THIRD_PARTY/PyYAML-6.0.3-LICENSE.txt": {
       "bytes": 1101,
@@ -867,16 +867,16 @@
       "sha256": "6ea07bdf7409e42da6353fc5b0ad8a529e8531b2434ad051ea6783b4fda75422"
     },
     "runtime/src/risk_guard.py": {
-      "bytes": 35269,
-      "sha256": "1ebc1e77c87b44b575146d7b3207c1464739665463ca35a696c510dde775949f"
+      "bytes": 35664,
+      "sha256": "b662aa5b38a4b54de62d9ec9c763a2de98011ecd59e9f08e0da611de6a067e2f"
     },
     "runtime/src/risk_normalize.py": {
       "bytes": 1902,
       "sha256": "d67752896338a51cfd5af81bd966f903e5dfd7b81b0297acddf730f2a6829218"
     },
     "runtime/src/safety_check.py": {
-      "bytes": 3366,
-      "sha256": "8ff1e23a74b098844f149fd4fc688a3de1afc0b07a03a19e446ff650eefdd7d6"
+      "bytes": 5440,
+      "sha256": "2733db38cb88632f3b5b46658c8ffac2329aeb436fc8dfc933385621e016f82d"
     },
     "runtime/src/state_derive.py": {
       "bytes": 18526,

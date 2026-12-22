@@ -1,4 +1,4 @@
 @echo off
-call "%~dp0portable\start.cmd" --smoke
-if errorlevel 1 ( pause & exit /b 1 )
+chcp 65001 >nul
+call "%~dp0双击开始演示.cmd" --offline-smoke
 pause

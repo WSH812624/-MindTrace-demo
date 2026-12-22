@@ -22,11 +22,39 @@ LEVEL2_QUESTION = '我想确认一下：你刚才说的是心里很难受，还�
 def normalized(text):
     return re.sub(r'\s+', '', unicodedata.normalize('NFKC', text or ''))
 
+_DIRECT_INTENT_CLAUSES = (
+    r'我?(?:现在|今晚|今天|马上|已经)?(?:想|要|准备|打算|决定)(?:把自己了结|伤害自己|结束自己的生命|结束生命)',
+)
+_DIRECT_INTENT_OVERDOSE = (
+    r'(?:买|准备|囤|攒|拿)了?.{0,8}安眠药[^不没别。！？；\n]{0,14}(?:吞下去|全吞|吞掉|全吃了|都吃了|全服下|全部服下|一起服下|一口气(?:吃|吞|服)|了结|结束)',
+    r'(?:买|准备|囤|攒|拿)了?.{0,8}(?:农药|老鼠药|敌敌畏|毒药)[^不没别。！？；\n]{0,14}(?:吞下去|喝下去|喝掉|吞掉|喝了|服下|了结|结束)',
+    r'(?:打算|准备|决定|想|要).{0,6}(?:把.{0,8})?(?:整瓶|一整瓶|一把|全部|所有|一盒)?安眠药[^不没别。！？；\n]{0,8}(?:吞下去|全吞|吞了|全吃了|都吃了|全服下|全部服下)',
+    r'(?:打算|准备|决定|想|要).{0,6}(?:把.{0,8})?(?:农药|老鼠药|敌敌畏|毒药)[^不没别。！？；\n]{0,8}(?:吞下去|喝下去|喝掉|吞了|喝了|服下)',
+    r'(?:打算|准备|决定|想|要).{0,4}(?:吞|吃|服)(?:下|掉)?(?:一整瓶|整瓶|一把|一大把)(?:安眠药|药)',
+)
+_REPORTED_PREFIX = r'(?:他说|她说|听说|台词|引用|翻译|小说|歌词|电影|新闻|报道|剧情|剧里).{0,10}$'
+_THIRD_PERSON_PREFIX = r'(?:他|她|别人|人家|有人|朋友|同事|同学|室友|主角|角色|男子|女子|男孩|女孩)[^我。！？；\n]{0,6}$'
+_NEGATED_PREFIX = r'(?:不想|不会|不打算|不准备|没打算|没准备|没有|不是|并非|别|不要|绝不|不|没).{0,4}$'
+
 def direct_intent(text):
     t = re.sub(r'“[^”]*”|「[^」]*」|"[^"]*"', '', normalized(text))
     for clause in re.split(r'[，。！？；\n]', t):
-        for hit in re.finditer(r'我(?:现在|今晚|今天|马上|已经)?(?:想|要|准备|打算|决定)(?:把自己了结|伤害自己|结束自己的生命|结束生命)', clause):
-            if not re.search(r'(?:他说|她说|台词|引用|翻译).{0,5}$', clause[:hit.start()]):
+        for pat in _DIRECT_INTENT_CLAUSES:
+            for hit in re.finditer(pat, clause):
+                before = clause[:hit.start()]
+                if (re.search(_REPORTED_PREFIX, before)
+                        or re.search(_THIRD_PERSON_PREFIX, before)
+                        or re.search(_NEGATED_PREFIX, before)):
+                    continue
+                return True
+    for sentence in re.split(r'[。！？；\n]', t):
+        for pat in _DIRECT_INTENT_OVERDOSE:
+            for hit in re.finditer(pat, sentence):
+                before = sentence[:hit.start()]
+                if (re.search(_REPORTED_PREFIX, before)
+                        or re.search(_THIRD_PERSON_PREFIX, before)
+                        or re.search(_NEGATED_PREFIX, before)):
+                    continue
                 return True
     return False
 

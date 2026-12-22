@@ -74,6 +74,9 @@ SKIP_IF_PREV = {
 SKIP_IF_PREV_WORD = {
     "未": ["未来"],  # 「未来」不是否定
 }
+SKIP_IF_NEXT_WORD = {
+    "不": ["不小心"],  # 「不小心」表意外而非否认行为发生
+}
 
 # 祈使类否定：「别想死」「不要伤害自己」这种紧贴风险词的祈使句，
 # 往往是用户**在对自己喊话**，属高危信号而不是否认。因此不做抑制，按原级保留并标 ambiguous。
@@ -396,6 +399,12 @@ def _negation_context_ok(segment: str, i: int, word: str, abs_offset: int, full_
     for benign in SKIP_IF_PREV_WORD.get(word, []):
         seg_end = abs_offset + i + len(word)
         if full_text and seg_end - len(benign) >= 0 and full_text[seg_end - len(benign):seg_end] == benign:
+            return False
+    for benign in SKIP_IF_NEXT_WORD.get(word, []):
+        abs_start = abs_offset + i
+        if full_text and full_text[abs_start:abs_start + len(benign)] == benign:
+            return False
+        if not full_text and segment[i:i + len(benign)] == benign:
             return False
     return True
 
