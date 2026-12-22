@@ -21,5 +21,7 @@ RUN python -B -c "import sys; sys.path.insert(0, 'runtime'); from src import eco
 RUN python -B portable/integrity.py create && node portable/launch.mjs --demo --check
 RUN mkdir -p /opt/mindtrace/workdata && chown 65532:65532 /opt/mindtrace/workdata
 USER 65532:65532
-# Linux host networking keeps both listeners on loopback. Do not publish to public interfaces.
+ENV MT_WEB_HOST=0.0.0.0
+EXPOSE 50980
+# Use -p 127.0.0.1:50980:50980 for local-only access on Windows/macOS/Linux Docker.
 CMD ["node","portable/launch.mjs","--demo"]

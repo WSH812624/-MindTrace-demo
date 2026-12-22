@@ -13,6 +13,8 @@
 """
 from __future__ import annotations
 
+from contextlib import contextmanager
+from contextvars import ContextVar
 import http.client
 import json
 import os
@@ -29,6 +31,29 @@ DEFAULT_MAX_TOKENS = 2400
 KIMI_HIGHSPEED_MODEL = "kimi-k3.1-pro-highspeed"
 KIMI_MESSAGES_URL = "https://api.moonshot.cn/anthropic/v1/messages"
 TIMEOUT_SECONDS = 60
+_TURN_DEADLINE: ContextVar[Optional[float]] = ContextVar("mt_turn_deadline", default=None)
+
+
+@contextmanager
+def turn_deadline(budget_seconds: Optional[float]):
+    if budget_seconds is None or budget_seconds <= 0:
+        yield
+        return
+    token = _TURN_DEADLINE.set(time.monotonic() + float(budget_seconds))
+    try:
+        yield
+    finally:
+        _TURN_DEADLINE.reset(token)
+
+
+def effective_timeout(default_seconds: float, *, minimum: float = 3.0) -> float:
+    deadline = _TURN_DEADLINE.get()
+    if deadline is None:
+        return float(default_seconds)
+    remaining = deadline - time.monotonic()
+    if remaining < minimum:
+        raise ModelUnavailable("turn_deadline_exceeded")
+    return min(float(default_seconds), remaining)
 
 
 class ModelUnavailable(RuntimeError):
@@ -174,8 +199,9 @@ class ModelClient:
         )
         t0 = time.time()
         phase = diag.phase(tools,tool_result_blocks is not None)
+        call_timeout = effective_timeout(TIMEOUT_SECONDS, minimum=5.0)
         try:
-            with urllib.request.urlopen(req, timeout=TIMEOUT_SECONDS) as resp:
+            with urllib.request.urlopen(req, timeout=call_timeout) as resp:
                 payload = json.loads(resp.read().decode("utf-8"))
                 status = resp.status
                 rid = resp.headers.get("request-id", "")

@@ -20,5 +20,7 @@ COPY portable/eco/ portable/eco/
 RUN /opt/jiuwen-python/bin/python3.12 -I -S -B -c "import sys; assert sys.version_info[:2] == (3, 12)" && python -B portable/integrity.py create && node portable/launch.mjs --demo --check
 RUN mkdir -p /opt/mindtrace/workdata && chown 65532:65532 /opt/mindtrace/workdata
 USER 65532:65532
+ENV MT_WEB_HOST=0.0.0.0
+EXPOSE 50980
 VOLUME ["/opt/mindtrace/workdata"]
 CMD ["node","portable/launch.mjs","--demo"]

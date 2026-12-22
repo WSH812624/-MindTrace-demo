@@ -96,8 +96,10 @@ def extract(key, model, enabled, spans):
     req.add_unredirected_header("Authorization","Bearer " + key)
     started=time.monotonic()
     rows, usage, stop, code=(),None,None,"INVALID_OUTPUT"
+    from src.model_client import ModelUnavailable, effective_timeout
     try:
-        with request.urlopen(req,timeout=12) as result:
+        call_timeout=effective_timeout(12,minimum=3.0)
+        with request.urlopen(req,timeout=call_timeout) as result:
             payload=json.loads(result.read())
         usage=payload.get("usage")
         item,=payload["choices"]
@@ -105,7 +107,7 @@ def extract(key, model, enabled, spans):
         if stop=="stop":
             rows=_parse(item["message"]["content"],keys,spans,allowed)
             code="IDS_SELECTED" if rows else "NO_MATERIAL"
-    except (OSError,UnicodeEncodeError):
+    except (OSError,UnicodeEncodeError,ModelUnavailable):
         code="TRANSPORT_ERROR"
     except Exception:
         pass

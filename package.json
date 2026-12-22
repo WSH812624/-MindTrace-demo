@@ -1,6 +1,7 @@
 {
   "name": "mindtrace-50980-portable",
   "version": "0.0.0",
+  "type": "module",
   "private": true,
   "description": "MindTrace 50980 local launcher; no third-party npm packages",
   "engines": {

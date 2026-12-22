@@ -889,7 +889,7 @@ def assess(key,model,payload):
     import json
     from urllib import request
     from src import entry_diagnostics as diag, l0_entry_extract
-    from src.model_client import ModelUnavailable
+    from src.model_client import ModelUnavailable, effective_timeout
     ids=[x["id"] for x in payload["items"]]
     clause_ids=list(payload["clauses"])
     label=dict(type="object",additionalProperties=False,required=["id","label"],
@@ -930,7 +930,8 @@ def assess(key,model,payload):
     usage=stop=None
     code="INVALID_OUTPUT"
     try:
-        with request.urlopen(req,timeout=12) as http:
+        call_timeout=effective_timeout(12,minimum=3.0)
+        with request.urlopen(req,timeout=call_timeout) as http:
             data=json.loads(http.read())
         usage=data.get("usage")
         item,=data["choices"]
@@ -940,7 +941,7 @@ def assess(key,model,payload):
             if verified is not None:
                 code="REVIEW_LABELED"
                 return verified
-    except (OSError,UnicodeEncodeError) as e:
+    except (OSError,UnicodeEncodeError,ModelUnavailable) as e:
         code="TRANSPORT_ERROR"
         raise ModelUnavailable("summary_review_transport") from e
     except Exception:

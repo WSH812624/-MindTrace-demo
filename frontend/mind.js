@@ -135,6 +135,8 @@ function restoreConversation(row){
     $('event-proof').textContent=typeof row.proof==='string'?row.proof:'';
     $('status').textContent=row.messages.length?'已恢复所选对话':'新对话已开始';
     connectEvents();renderConversationPicker();
+    window.dispatchEvent(new CustomEvent('mindtrace:thread-changed',{detail:{threadId}}));
+    if(!row.contrast){fetch('/api/mine/contrast?threadId='+encodeURIComponent(threadId),{cache:'no-store',signal:AbortSignal.timeout(5000)}).then(r=>r.ok?r.json():null).then(d=>{if(d?.ok&&d.records?.length&&threadId===row.id)review.contrast(d);}).catch(()=>{});}
 }
 function message(role,text,error=false,persist=true,speaker=null) {
     document.querySelector('.welcome')?.remove();
@@ -210,7 +212,11 @@ async function send(text) {
             $('status').textContent=(result.error || '未发送')+'。草稿已保留。';
             return;
         }
-        if((response.status===503 || response.status===502) && $('reset-conn')){$('reset-conn').hidden=false;}
+        if((response.status===503 || response.status===502) && $('reset-conn')){
+            $('reset-conn').hidden=false;
+            if($('settings'))$('settings').open=true;
+            if($('key-feedback'))$('key-feedback').textContent=result.error || '连接超时或中断，请点击「恢复连接」后重试。';
+        }
         if(outcome!=='accepted')throw new Error('暂未收到本轮结果');
         accepted=true;
         if(historyAvailable){try{conversations.append(threadId,'user',text);}catch(e){conversationError(e);}}
@@ -234,7 +240,9 @@ async function send(text) {
         if(accepted){$('status').textContent='本轮已发送，网页显示未完成，请查看卷宗。';return;}
         userBubble.remove();runId=previousRun;observed=previousObserved;
         if(!$('input').value)$('input').value=draft || text;
-        $('status').textContent='未收到完整结果，服务端可能已处理。草稿已保留，请先查看卷宗再决定是否重发。';
+        $('status').textContent=($('reset-conn') && !$('reset-conn').hidden)
+            ? '连接超时或中断，请在左下角「模型设置」点击「恢复连接」后重试（草稿已保留）。'
+            : '未收到完整结果，服务端可能已处理。草稿已保留，请先查看卷宗再决定是否重发。';
         diag.lastError='chat_response_unconfirmed';
     }finally{busy=false;syncProgress(false);notifyProgressChanged(threadId);persistConversation();$('send').disabled=false;$('new').disabled=false;$('conversation-select').disabled=!historyAvailable;renderConversationPicker();}
 }
@@ -248,6 +256,7 @@ $('new').onclick=()=>{
         threadId=crypto.randomUUID();diag.threadId=threadId;runId=null;observed=[];currentText='';lastReply='';lastPath=null;personalNotes={};previousSpeaker=null;$('input').value='';
         if(welcomeTemplate)$('messages').append(welcomeTemplate.cloneNode(true));
         syncProgress();connectEvents();$('status').textContent='新对话已开始（未启用浏览器历史存储）';
+        window.dispatchEvent(new CustomEvent('mindtrace:thread-changed',{detail:{threadId}}));
         return;
     }
     if(!persistConversation())return;
@@ -261,8 +270,13 @@ $('conversation-select').onchange=()=>{
 $('input').addEventListener('input',()=>{clearTimeout(draftTimer);if(historyAvailable)draftTimer=setTimeout(persistConversation,300);});
 $('reset').onclick=()=>scene?.resetView();
 $('report-export').onclick=()=>{
-    const text=['# 来路 MindTrace · 本次记录','来源：'+$('data-source').textContent,'','## 你的表达',currentText,
-        '','## 回复',lastReply,'','## 展示站点',...(lastPath?.steps || []).map((s,i)=>(i+1)+'. '+(config.nodes.find(n=>n.id===s.id)?.label||s.id)+' · '+(s.provenance||lastPath.source)+'\n'+s.reason),
+    const activeRow = historyAvailable ? conversations?.list().find(c=>c.id===threadId) : null;
+    const dialogLines = activeRow?.messages?.length
+        ? activeRow.messages.map(m => (m.role==='user' ? '### 你' : '### 来路') + '\n' + m.text)
+        : [...document.querySelectorAll('#messages .message')].map(el => '### ' + (el.querySelector('small')?.textContent || '') + '\n' + (el.querySelector('.bubble')?.textContent || ''));
+    const text=['# 来路 MindTrace · 本次对话记录','来源：'+$('data-source').textContent,'',
+        '## 对话全文', ...(dialogLines.length ? dialogLines : ['（本会话暂无对话内容）']),
+        '','## 最近展示站点',...(lastPath?.steps || []).map((s,i)=>(i+1)+'. '+(config.nodes.find(n=>n.id===s.id)?.label||s.id)+' · '+(s.provenance||lastPath.source)+'\n'+s.reason),
         '','## 个人笔记（不代表后端确认）',...Object.entries(personalNotes).map(([node,note])=>(config.nodes.find(n=>n.id===node)?.label||node)+'：'+note),
         '','未出现的部分留空；未确认映射不作为事实；解剖示意不代表脑测量。'].join('\n');
     const url=URL.createObjectURL(new Blob([text],{type:'text/markdown;charset=utf-8'}));
@@ -339,10 +353,10 @@ async function boot() {
     $('conversation-select').disabled=!historyAvailable;$('send').disabled=false;$('new').disabled=false;
     bootReady=true;
     if(webglNotice)$('status').textContent=webglNotice;
-    else if(!$('messages').children.length)$('status').textContent=state.hasKey?'模型已配置 · 等待输入':'未配置 Key · 请在左下角「模型设置」填写 Kimi Key';
+    else if(!$('messages').querySelector('.message'))$('status').textContent=state.hasKey?'模型已配置 · 等待输入':'未配置 Key · 请在左下角「模型设置」填写 Kimi Key';
     diag.ready=true;
     let previous=performance.now();
-    function frame(now){const dt=Math.min((now-previous)/1000,.05);previous=now;if(scene&&network&&!document.hidden){activity.forEach((v,k)=>activity.set(k,Math.max(.35,v*Math.pow(decay,dt*60*speed))));network.update(dt*speed);timeline.update(dt*speed);network.applyActivity({get:id=>activity.get(id)||0});scene.render();}requestAnimationFrame(frame);}requestAnimationFrame(frame);
+    function frame(now){const dt=Math.min((now-previous)/1000,.05);previous=now;if(!document.hidden){timeline?.update(dt*speed);if(scene&&network){activity.forEach((v,k)=>activity.set(k,Math.max(.35,v*Math.pow(decay,dt*60*speed))));network.update(dt*speed);network.applyActivity({get:id=>activity.get(id)||0});scene.render();}}requestAnimationFrame(frame);}requestAnimationFrame(frame);
     window.__mindtrace={send,diag,get notes(){return {...personalNotes};},get path(){return lastPath;},get busy(){return busy;},get bridge(){return eventBridge;},get network(){return network;},get config(){return config;},get reply(){return lastReply;}};
 }
 window.addEventListener('pagehide',()=>{if(historyAvailable)persistConversation();eventBridge?.disconnect();stopAnimation();});

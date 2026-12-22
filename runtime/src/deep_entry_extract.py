@@ -186,15 +186,17 @@ def extract(key,model,plan_data):
     started=time.monotonic()
     usage=stop=None
     rows, code=(), "INVALID_OUTPUT"
+    from src.model_client import ModelUnavailable, effective_timeout
     try:
-        with request.urlopen(req,timeout=12) as http:
+        call_timeout=effective_timeout(12,minimum=3.0)
+        with request.urlopen(req,timeout=call_timeout) as http:
             payload=json.loads(http.read())
         usage=payload.get("usage")
         item,=payload["choices"]
         stop=item["finish_reason"]
         if stop=="stop":
             rows,code=_decode(json.loads(item["message"]["content"]),plan_data)
-    except (OSError,UnicodeEncodeError):
+    except (OSError,UnicodeEncodeError,ModelUnavailable):
         code="TRANSPORT_ERROR"
     except Exception:
         pass

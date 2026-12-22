@@ -44,8 +44,10 @@ def extract(key, model, choices, *, timeout=12):
     req.add_unredirected_header("Authorization", "Bearer " + key)
     started = time.monotonic()
     code, quote, usage, stop = "INVALID_OUTPUT", None, None, None
+    from src.model_client import ModelUnavailable, effective_timeout
     try:
-        with request.urlopen(req, timeout=timeout) as response:
+        call_timeout = effective_timeout(timeout, minimum=3.0)
+        with request.urlopen(req, timeout=call_timeout) as response:
             payload = json.loads(response.read())
         usage = payload.get("usage")
         item, = payload["choices"]
@@ -59,7 +61,7 @@ def extract(key, model, choices, *, timeout=12):
                     code, quote = "ID_SELECTED", choices[idx]
                 elif not value["has_action"] and idx == 0:
                     code = "NO_ACTION"
-    except (error.URLError, TimeoutError, ConnectionError, OSError, UnicodeEncodeError):
+    except (error.URLError, TimeoutError, ConnectionError, OSError, UnicodeEncodeError, ModelUnavailable):
         code = "TRANSPORT_ERROR"
     except Exception:
         code = "INVALID_OUTPUT"

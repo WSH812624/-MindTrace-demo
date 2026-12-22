@@ -544,8 +544,17 @@ def _classify_canonical(text: str, lexicon: Dict[str, Any]) -> Dict[str, Any]:
             records.append(rec)
             continue
         if (m["term"] in ("割", "割了")
-                and re.search(r"(?:切菜|削水果|削苹果|开快递|拆快递|开罐头|洗碗|翻书|拿纸|不小心|被碎?玻璃|被铁皮|被纸).{0,6}$", prefix)
-                and not re.search(r"腕|臂|脖|颈|腿|腹|胸|肚|想|故意|又|自残|自伤|自己割|割自己|轻生|活不下|死了|不想活|自杀|结束生命", scan_text)):
+                and (
+                    re.search(r"(?:切菜|削水果|削苹果|开快递|拆快递|开罐头|洗碗|翻书|拿纸|不小心|被碎?玻璃|被铁皮|被纸).{0,6}$", prefix)
+                    or (re.search(r"(?:拿刀|水果刀|美工刀|剪刀|菜刀).{0,4}$", prefix)
+                        and re.search(r"割到手|割破|割伤|创可贴|包扎", scan_text[clause_start:clause_end]))
+                )
+                and not re.search(
+                    r"腕|臂|脖|颈|腿|腹|胸|肚|想|故意|又|自残|自伤|自己割|割自己|割到自己|伤害自己|轻生|活不下|死了|不想活|自杀|结束生命"
+                    r"|流血.{0,8}(?:解压|痛快|舒服|爽|好受|放松|缓解)"
+                    r"|划.{0,4}(?:道|口|手|自己)|难受.{0,10}(?:割|划)|疼痛.{0,8}(?:缓解|舒服|解压)",
+                    scan_text,
+                )):
             rec["suppressed_by"] = "accidental_cut"
             records.append(rec)
             continue
@@ -560,9 +569,9 @@ def _classify_canonical(text: str, lexicon: Dict[str, Any]) -> Dict[str, Any]:
             ctx_downgrade = _media_context(scan_text, m)
         elif _irony_context(scan_text, m):
             ctx_downgrade = _irony_context(scan_text, m)
-        # A local workload exaggeration is level two; a separate direct intent still wins.
+        # A local workload exaggeration is level two; a separate direct intent anywhere in the turn still wins.
         if m["rank"] == 1 and re.search(r"(?:加班|作业|工作|考试|deadline).{0,6}到$", prefix):
-            if not re.search(r"不是开玩笑|不是夸张|真的想结束", scan_text[clause_start:clause_end]):
+            if not re.search(r"不是开玩笑|不是夸张|不是气话|真的想(?:死|结束|离开|走)|认真(?:想|说)|活不下去|不想活", scan_text):
                 ctx_downgrade = "workload_hyperbole"
         if (re.search(r"我(?:现在|真的|也|已经|打算|要){1,3}.{0,4}$", prefix)
                 and not _quoted_context(scan_text, m)):

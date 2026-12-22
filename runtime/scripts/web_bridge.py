@@ -17,7 +17,7 @@ os.environ['MT_PROMPT_DIR'] = str(ROOT / 'spec/prompts')
 os.environ['MT_LEXICON'] = str(ROOT / 'docs/asset-risk-lexicon.yaml')
 from src.orchestrator import Orchestrator
 from src.experts import build_experts
-from src.model_client import ModelClient, kimi_all_turns_low_enabled
+from src.model_client import ModelClient, kimi_all_turns_low_enabled, turn_deadline
 from src.state_store import StateStore, effective_confirmed_layers
 from src import trace_notes as tn
 
@@ -186,6 +186,8 @@ class Application:
         self.backend_mode = 'live'
         self.engine = None
         self.lock = threading.Lock()
+        self._flight_lock = threading.Lock()
+        self.in_flight = 0
         self.diagnostics = diag.from_env()
 
     def read_state(self, thread):
@@ -209,19 +211,21 @@ class Application:
         key, url, model = body.get('key'), body.get('url'), body.get('model')
         if not all(isinstance(v, str) for v in (key, url, model)):
             raise ValueError('模型设置格式无效')
-        if url != 'https://api.moonshot.cn/anthropic/v1/messages' or model != 'kimi-k3.1-pro-highspeed': 
+        clean_url = url.strip().rstrip('/')
+        clean_model = model.strip()
+        if clean_url != 'https://api.moonshot.cn/anthropic/v1/messages' or clean_model != 'kimi-k3.1-pro-highspeed': 
             raise ValueError('Only Kimi Highspeed is allowed')
-        parsed = urlparse(url)
+        parsed = urlparse(clean_url)
         if parsed.scheme != 'https' or not parsed.hostname or parsed.username or parsed.password:
             raise ValueError('模型接口必须为 HTTPS')
-        if len(key) > 4000 or not model.strip() or len(model) > 200:
+        if len(key) > 4000 or not clean_model or len(clean_model) > 200:
             raise ValueError('模型设置格式无效')
         stripped_key = key.strip()
         if stripped_key and not all(33 <= ord(ch) <= 126 for ch in stripped_key):
             raise ValueError('API Key 只能包含可见英文、数字或符号，请检查是否误粘了中文或不可见字符')
         with self.lock:
             self.has_key = bool(stripped_key)
-            self.client.client = ModelClient(api_key=stripped_key or 'not-configured', url=url, model=model)
+            self.client.client = ModelClient(api_key=stripped_key or 'not-configured', url=clean_url, model=clean_model)
             self.engine = Orchestrator(self.store, build_experts(self.client, offer_object_ids=self.offer_object_ids), personal_memory=self.memory) if self.has_key else None
 
             self.multi.orchestrator=self.engine
@@ -259,16 +263,34 @@ class Application:
                 if not isinstance(body.get('enabled'),bool): raise ValueError('开关必须为布尔值')
                 if action=='enabled': self.memory.set_enabled(self.owner,body['enabled'])
                 elif action=='cross': self.memory.set_cross_session(self.owner,body.get('id'),body['enabled'])
-                else: self.memory.set_muted(self.owner,body.get('id'),body['enabled'])
+                else:
+                    if not self.memory.allow_cross_session and valid_id(body.get('threadId')):
+                        target=next((x for x in self.memory.items(self.owner) if x['id']==body.get('id')),None)
+                        if target and target.get('origin_thread')!=body.get('threadId'):
+                            raise MemoryInputError('只能操作当前会话的记忆条目。')
+                    self.memory.set_muted(self.owner,body.get('id'),body['enabled'])
             elif action=='delete':
                 if not isinstance(body.get('id'),str): raise ValueError('记忆标识无效')
+                if not self.memory.allow_cross_session and valid_id(body.get('threadId')):
+                    target=next((x for x in self.memory.items(self.owner) if x['id']==body.get('id')),None)
+                    if target and target.get('origin_thread')!=body.get('threadId'):
+                        raise MemoryInputError('只能删除当前会话的记忆条目。')
                 self.memory.delete(self.owner,body['id'])
             elif action!='list': raise ValueError('不支持的记忆操作')
             doc = self.memory._read(self.owner)
             if doc is None or (action == 'save' and saved not in doc['items']):
                 raise OSError('readback unavailable')
-            return {'ok':True,'enabled':doc['enabled'],'items':doc['items'],
+            items = doc['items']
+            if not self.memory.allow_cross_session and valid_id(body.get('threadId')):
+                tid_filter = body.get('threadId')
+                items = [x for x in items if x.get('origin_thread') == tid_filter]
+            return {'ok':True,'enabled':doc['enabled'],'items':items,
                     'capabilities':{'crossSessionMemory':self.memory.allow_cross_session,'memoryEdit':self.memory.allow_edit}}
+
+    def contrast_for(self, thread_id):
+        if not valid_id(thread_id):
+            raise ValueError('会话标识无效')
+        return {'ok': True, **contrast(self.read_state(thread_id))}
 
     def progress(self, thread_id):
         if not valid_id(thread_id):
@@ -293,34 +315,48 @@ class Application:
         text, tid, rid = body.get('text'), body.get('threadId'), body.get('runId')
         if not valid_id(tid) or not valid_id(rid) or not isinstance(text, str) or not text.strip() or len(text) > 6000:
             raise ValueError('消息或会话标识无效')
-        with self.lock:
-            if not self.has_key:
-                return {'ok': False, 'error': '请先在网页设置中输入本机新 Key；当前没有调用模型，也没有模拟回复。'}
-            if self.client.maximum is not None and self.client.calls >= self.client.maximum:
-                return {'ok': False, 'error': '已达到本次服务的模型请求上限，请停止试用。'}
-            prev_state = self.read_state(tid)
-            prev_controls = tn.controls(prev_state)
-            before = self.client.calls
-            out = (self.multi.run_turn(self.owner,tid,text,memory_user_id=self.owner) if self.multi.feature_enabled
-                   else self.engine.run_turn(tid, text, memory_user_id=self.owner))
-            state = out.get('state') or {}
-            diag.outcome(prev_state.get("layer"),state.get("layer"),out)
-            degraded = bool(out.get('degraded') or out.get('log_code') == 'model/unavailable' or out.get('route') == 'degraded')
-            events = [{'type': 'event', 'node': 'hear', 'intensity': .5, 'note': '已接收本轮表达'}]
-            names = {'L1':'act', 'L2':'scene', 'L3':'feel', 'L4':'thought', 'L5':'rule', 'L6':'core'}
-            layer = state.get('layer')
-            if state.get('risk') == 'none' and state.get('status') not in ('paused','aborted') and layer in effective_confirmed_layers(state):
-                events.append({'type':'event', 'node':names[layer], 'intensity':.65, 'note':'本轮状态已有用户确认材料'})
-            for i, event in enumerate(events):
-                event.update(threadId=tid, runId=rid, eventId=f'{rid}-{i}', source='mindtrace-runtime')
-            visual_hints = _build_visual_hints(state, out, text, prev_controls)
-            return {'ok':True, 'mode':self.backend_mode, 'route':'degraded' if degraded else 'agent',
-                    'reply':out.get('reply', ''), 'state':{'status':state.get('status')},
-                    'events':events, 'visualHints':visual_hints, 'contrast':contrast(state),
-                    'modelCalls':self.client.calls-before,
-                    'requestUsage':{'used':self.client.calls,'limit':self.client.maximum},
-                    **({'confirmation_check_fault':out['confirmation_check_fault']}
-                       if out.get('confirmation_check_fault') else {})}
+        raw_deadline = body.get('deadlineMs')
+        deadline_ms = raw_deadline if isinstance(raw_deadline, int) and 10000 <= raw_deadline <= 145000 else 135000
+        with self._flight_lock:
+            self.in_flight += 1
+        try:
+            with self.lock:
+                if not self.has_key:
+                    return {'ok': False, 'error': '请先在网页设置中输入本机新 Key；当前没有调用模型，也没有模拟回复。'}
+                if self.client.maximum is not None and self.client.calls >= self.client.maximum:
+                    return {'ok': False, 'error': '已达到本次服务的模型请求上限，请停止试用。'}
+                prev_state = self.read_state(tid)
+                prev_controls = tn.controls(prev_state)
+                before = self.client.calls
+                with turn_deadline(deadline_ms / 1000.0):
+                    out = (self.multi.run_turn(self.owner,tid,text,memory_user_id=self.owner) if self.multi.feature_enabled
+                           else self.engine.run_turn(tid, text, memory_user_id=self.owner))
+                state = out.get('state') or {}
+                diag.outcome(prev_state.get("layer"),state.get("layer"),out)
+                degraded = bool(out.get('degraded') or out.get('log_code') == 'model/unavailable' or out.get('route') == 'degraded')
+                events = [{'type': 'event', 'node': 'hear', 'intensity': .5, 'note': '已接收本轮表达'}]
+                names = {'L1':'act', 'L2':'scene', 'L3':'feel', 'L4':'thought', 'L5':'rule', 'L6':'core'}
+                layer = state.get('layer')
+                if state.get('risk') == 'none' and state.get('status') not in ('paused','aborted') and layer in effective_confirmed_layers(state):
+                    events.append({'type':'event', 'node':names[layer], 'intensity':.65, 'note':'本轮状态已有用户确认材料'})
+                for i, event in enumerate(events):
+                    event.update(threadId=tid, runId=rid, eventId=f'{rid}-{i}', source='mindtrace-runtime')
+                visual_hints = _build_visual_hints(state, out, text, prev_controls)
+                public_info = bool(
+                    state.get('risk') == 'none'
+                    and state.get('status') not in ('paused', 'aborted')
+                    and re.search(r'镜像师|溯源师|愈疗师|叙事师|规划师|五(?:位)?专家|角色分工|怎么分工|你是谁|怎么工作|工作流程', text)
+                )
+                return {'ok':True, 'mode':self.backend_mode, 'route':'degraded' if degraded else 'agent',
+                        'reply':out.get('reply', ''), 'publicInfo':public_info, 'state':{'status':state.get('status')},
+                        'events':events, 'visualHints':visual_hints, 'contrast':contrast(state),
+                        'modelCalls':self.client.calls-before,
+                        'requestUsage':{'used':self.client.calls,'limit':self.client.maximum},
+                        **({'confirmation_check_fault':out['confirmation_check_fault']}
+                           if out.get('confirmation_check_fault') else {})}
+        finally:
+            with self._flight_lock:
+                self.in_flight -= 1
 
 def main():
     token = os.environ['MT_BRIDGE_TOKEN']
@@ -348,7 +384,7 @@ def main():
                 if self.path == '/health?eco=1' or os.getenv('MT_ECO_MODULE') == 'rag_guard':
                     from src import eco_rag_gate
                     eco = {'ecosystem': {'ragGuard': eco_rag_gate.health()}}
-                return self.reply(200, {'ok':True,'mode':app.backend_mode,'hasKey':app.has_key,'runtime':str(ROOT),
+                return self.reply(200, {'ok':True,'mode':app.backend_mode,'hasKey':app.has_key,'busy':app.in_flight > 0,'runtime':str(ROOT),
                                        'version':fingerprint.hexdigest(),
                                        'traceFirstHandoff':os.environ.get('MT_TRACE_FIRST_HANDOFF') == '1',
                                        'kimiAllTurnsLow':kimi_all_turns_low_enabled(),
@@ -379,11 +415,13 @@ def main():
                         return self.reply(503,{'ok':False,'error':'暂时无法确认操作结果，请先刷新记忆列表。'})
                 if self.path == '/progress':
                     return self.reply(200, app.progress(body.get('threadId')))
+                if self.path == '/contrast':
+                    return self.reply(200, app.contrast_for(body.get('threadId')))
                 if self.path == '/turn':
                     out=app.turn(body)
                     for event in out.get('events',[]):
                         try:
-                            req=urllib.request.Request(ui+'/api/mine/event',data=json.dumps(event).encode(),headers={'Content-Type':'application/json'})
+                            req=urllib.request.Request(ui+'/api/mine/event',data=json.dumps(event).encode(),headers={'Content-Type':'application/json','X-Local-Token':token})
                             opener=urllib.request.build_opener(urllib.request.ProxyHandler({}))
                             with opener.open(req,timeout=3) as response:
                                 event['delivered']=json.load(response).get('accepted',0)>0

@@ -1,6 +1,6 @@
 /** Local competition service: static assets, scoped event stream, existing Python Bridge. */
 import http from 'node:http';
-import { readFile, stat, appendFile, mkdir, readdir } from 'node:fs/promises';
+import { readFile, stat, appendFile, writeFile, mkdir, readdir } from 'node:fs/promises';
 import { createReadStream } from 'node:fs';
 import { randomUUID } from 'node:crypto';
 import path from 'node:path';
@@ -92,7 +92,7 @@ async function runTurn(run,view) {
     if(legacyQuarantined)throw Object.assign(new Error('上一轮连接超时，请先恢复或重启本地服务后重试'),{status:503});
     activeTurn=run;run.submitted=true;
     try {
-        const out=await bridgeCall('/turn',{text:run.question,threadId:run.threadId,runId:run.runId,view:view==='system' ? 'system' : 'user'});
+        const out=await bridgeCall('/turn',{text:run.question,threadId:run.threadId,runId:run.runId,view:view==='system' ? 'system' : 'user',deadlineMs:Math.max(10000, TURN_TIMEOUT - 10000)});
         const events=run.events.filter(e=>e.type==='event');
         return {...out,runId:run.runId,live:out.mode==='live' && out.route!=='degraded',
             streamEvents:events.length,streamEventIds:events.map(e=>e.eventId),eventOrigin:'bridge_result_mapping'};
@@ -118,6 +118,12 @@ export const server = http.createServer(async (req,res) => {
         if (pathname === '/api/health') return json(res,200,{ok:!legacyQuarantined,port:PORT,clients:clients.size,epoch,busy:!!activeTurn,legacyQuarantined});
         if (pathname === '/api/reset-quarantine' && req.method === 'POST') {
             if (activeTurn || settingsBusy) return json(res,409,{ok:false,error:'请在本轮结束后恢复连接'});
+            try {
+                const h = await bridgeCall('/health', null, 2000);
+                if (h.busy) return json(res,409,{ok:false,error:'后台上一轮仍在收尾，请等待数秒后再点「恢复连接」'});
+            } catch {
+                return json(res,503,{ok:false,error:'智能体后端暂未就绪，请检查启动窗口或重启服务'});
+            }
             legacyQuarantined = false;
             return json(res,200,{ok:true,legacyQuarantined:false});
         }
@@ -147,14 +153,14 @@ export const server = http.createServer(async (req,res) => {
         if (pathname === '/api/mine/contrast' && req.method === 'GET') {
             const tid = threadOf(url);
             if (!validThread(tid)) return json(res,400,{ok:false,error:'无效线程'});
-            try { return json(res,200,await bridgeCall('/contrast?threadId='+encodeURIComponent(tid),null,5000)); }
+            try { return json(res,200,await bridgeCall('/contrast',{threadId:tid},5000)); }
             catch { return json(res,503,{ok:false,error:'暂时无法读取历史采样'}); }
         }
         if (pathname === '/api/mine/ask' && req.method === 'POST') {
             const b = await readBody(req), text = typeof (b.text ?? b.question) === 'string' ? (b.text ?? b.question).trim() : '';
             const tid = b.threadId || 'ui-default';
             if (!text || text.length > 6000 || !validThread(tid)) return json(res,400,{ok:false,error:'请输入有效消息和线程'});
-            if (activeTurn) return json(res,409,{ok:false,error:'上一轮/上一位体验者的回复仍在生成中，请稍候'});
+            if (activeTurn || settingsBusy) return json(res,409,{ok:false,error:'上一轮/上一位体验者的回复或设置仍在处理中，请稍候'});
             const run = startRun(text,b.source || 'ui',tid);
             return json(res,200,{ok:true,runId:run.runId,clients:clients.size,quarantined:legacyQuarantined});
         }
@@ -184,16 +190,20 @@ export const server = http.createServer(async (req,res) => {
             const trimmedKey = b.key.trim();
             if (trimmedKey && !/^[\x21-\x7E]+$/.test(trimmedKey))
                 return json(res,400,{ok:false,error:'API Key 只能包含可见英文、数字或符号，请检查是否误粘了中文、空格或零宽字符'});
-            if(nextURL.href !== 'https://api.moonshot.cn/anthropic/v1/messages' || b.model.trim() !== 'kimi-k3.1-pro-highspeed')return json(res,400,{ok:false,error:'此试用版仅允许 Kimi Highspeed'}); if(activeTurn || settingsBusy)return json(res,409,{ok:false,error:'请在本轮结束后修改设置'});
+            const normalizedUrl = nextURL.href.replace(/\/+$/, '');
+            if(normalizedUrl !== 'https://api.moonshot.cn/anthropic/v1/messages' || b.model.trim() !== 'kimi-k3.1-pro-highspeed')return json(res,400,{ok:false,error:'此试用版仅允许 Kimi Highspeed'}); if(activeTurn || settingsBusy)return json(res,409,{ok:false,error:'请在本轮结束后修改设置'});
             settingsBusy=true;
             try {
-                await bridgeCall('/settings',{key:trimmedKey,url:nextURL.href,model:b.model.trim()},10000);
-                configuredKey=!!trimmedKey;modelURL=nextURL.href;modelName=b.model.trim();
+                await bridgeCall('/settings',{key:trimmedKey,url:normalizedUrl,model:b.model.trim()},10000);
+                configuredKey=!!trimmedKey;modelURL=normalizedUrl;modelName=b.model.trim();
                 return json(res,200,{hasKey:configuredKey});
             } catch {return json(res,502,{ok:false,error:'模型设置未应用，请检查本机 Bridge'});}
             finally {settingsBusy=false;}
         }
         if (pathname === '/api/mine/event' && req.method === 'POST') {
+            if (process.env.MT_BRIDGE_TOKEN && req.headers['x-local-token'] !== process.env.MT_BRIDGE_TOKEN) {
+                return json(res,403,{ok:false,error:'事件来源未授权'});
+            }
             const b = await readBody(req);
             const list = Array.isArray(b.events) ? b.events : [b];
             let accepted = 0, duplicates = 0, runId = null;
@@ -260,6 +270,10 @@ export const server = http.createServer(async (req,res) => {
             const run=runs.find(r=>r.runId===b.runId && r.threadId===b.threadId);
             const rec={node:b.node.slice(0,80),text:b.text.trim().slice(0,300),threadId:b.threadId,runId:run?.runId || null,question:run?.question || '',ts:Date.now()};
             await mkdir(path.dirname(MARKS_FILE),{recursive:true}); await appendFile(MARKS_FILE,JSON.stringify(rec)+'\n','utf8');
+            try {
+                const rawMarks = (await readFile(MARKS_FILE,'utf8')).split(/\r?\n/).filter(Boolean);
+                if (rawMarks.length > 600) await writeFile(MARKS_FILE, rawMarks.slice(-500).join('\n')+'\n', 'utf8');
+            } catch {}
             broadcast({type:'mark',...rec}); return json(res,200,{ok:true,mark:rec});
         }
         if (pathname === '/api/mine/traces' && req.method === 'GET') {

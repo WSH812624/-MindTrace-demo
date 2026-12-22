@@ -162,9 +162,10 @@ def extract(key,model,payload):
     req=request.Request(l0_entry_extract.URL,data=json.dumps(body,ensure_ascii=False).encode(),headers={"Content-Type":"application/json"})
     req.add_unredirected_header("Authorization","Bearer "+key)
     started=time.monotonic()
-    from src.model_client import ModelUnavailable
+    from src.model_client import ModelUnavailable, effective_timeout
     try:
-        with request.urlopen(req,timeout=12) as response:
+        call_timeout=effective_timeout(12,minimum=3.0)
+        with request.urlopen(req,timeout=call_timeout) as response:
             result=json.load(response)
         item,=result["choices"]
         if item["finish_reason"]!="stop":

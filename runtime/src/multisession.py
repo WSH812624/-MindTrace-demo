@@ -211,11 +211,12 @@ class MultiSessionService:
                 raise ValueError("existing session cannot be overwritten")
             db.execute("INSERT INTO imports VALUES(?,?,?,?)", (user_id, thread, raw, digest))
             db.execute("INSERT INTO sessions VALUES(?,?,NULL,'new',?)", (user_id, thread, json.dumps(state, ensure_ascii=False)))
-            existing = db.execute("SELECT * FROM risk_state WHERE user_id=?", (user_id,)).fetchone()
+            safety_key = self._safety_key(user_id, thread)
+            existing = db.execute("SELECT * FROM risk_state WHERE user_id=?", (safety_key,)).fetchone()
             if state.get("risk") == "high" or state.get("status") == "aborted":
-                self._risk(db, user_id, "high", "aborted")
+                self._risk(db, safety_key, "high", "aborted")
             elif state.get("risk") == "low" and (not existing or existing["level"] != "high"):
-                self._risk(db, user_id, "low", "paused" if state.get("status") == "paused" else "none")
+                self._risk(db, safety_key, "low", "paused" if state.get("status") == "paused" else "none")
             self._audit(db, user_id, "legacy_imported", thread)
         if source.read_bytes() != raw:
             raise ValueError("source changed during import")
@@ -312,6 +313,11 @@ class MultiSessionService:
             risk = db.execute("SELECT * FROM risk_state WHERE user_id=?", (user_id,)).fetchone()
             if risk and (risk["level"] != "none" or risk["status"] != "none"):
                 raise ValueError("cannot confirm during risk")
+            if self.scope_risk_by_thread:
+                for trow in db.execute("SELECT thread_id FROM sessions WHERE user_id=? AND theme_id=?", (user_id, theme_id)):
+                    trisk = db.execute("SELECT * FROM risk_state WHERE user_id=?", (self._safety_key(user_id, trow[0]),)).fetchone()
+                    if trisk and (trisk["level"] != "none" or trisk["status"] != "none"):
+                        raise ValueError("cannot confirm during risk")
             payload = self._payload(db, user_id, theme_id)
             quotes = [q for qs in (payload or {}).get("confirmed", {}).values() for q in qs]
             if not quotes or not all(q in source_text for q in quotes):

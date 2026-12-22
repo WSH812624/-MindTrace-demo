@@ -13,7 +13,7 @@ export function bindRemoteMemories(LocalStore){
  const $=id=>document.getElementById(id),form=$('memory-form'),status=$('memory-status'),api=new MemoryAPI();
  let rows=[],editing=null,busy=false,legacy=null,editingItem=null,capabilities={};
  const hint=form.parentElement.querySelector('.memory-hint');
- hint.textContent='保存在本机后端。总开关默认开启（可在下方随时关闭）；开启后，符合门控的少量记忆可能随对话发送给你配置的模型服务。交付版暂不支持跨会话读取或编辑记忆；同一会话仍可使用已授权的记忆。删除只清记忆库，不删除已有对话、浏览器旧记录或备份。';
+ hint.textContent='保存在本机后端，按当前会话隔离显示。总开关默认开启（可在下方随时关闭）；开启后，符合门控的少量记忆可能随对话发送给你配置的模型服务。交付版暂不支持跨会话读取或编辑记忆；同一会话仍可使用已授权的记忆。删除只清记忆库，不删除已有对话、浏览器旧记录或备份。';
  const el=(tag,text)=>{const node=document.createElement(tag);if(text)node.textContent=text;return node;};
  const enabled=el('input');enabled.type='checkbox';enabled.id='memory-enabled';
  const enabledLabel=el('label','允许智能体使用个人记忆（仅本机单用户）');enabledLabel.prepend(enabled);form.before(enabledLabel);
@@ -43,7 +43,7 @@ export function bindRemoteMemories(LocalStore){
   if(busy)return;busy=true;
   const controls=[...form.parentElement.querySelectorAll('button,input,select,textarea')];
   const disabled=controls.map(n=>n.disabled);controls.forEach(n=>n.disabled=true);
-  try{const data=await api.request(body);rows=data.items;capabilities=data.capabilities||{};enabled.checked=data.enabled;render();if(message)status.textContent=message;return data;}
+  try{const payload=body && typeof body==='object' && !body.threadId && window.__MINDTRACE?.threadId ? {...body,threadId:window.__MINDTRACE.threadId} : body;const data=await api.request(payload);rows=data.items;capabilities=data.capabilities||{};enabled.checked=data.enabled;render();if(message)status.textContent=message;return data;}
   catch(e){status.textContent=(e.name==='TimeoutError'||e instanceof TypeError||e instanceof SyntaxError)?'暂时无法确认操作结果，请先刷新记忆列表。':e.message;return null;}
   finally{controls.forEach((n,i)=>n.disabled=disabled[i]);busy=false;}
  }
@@ -93,6 +93,7 @@ export function bindRemoteMemories(LocalStore){
  };
  enabled.onchange=async()=>{const desired=enabled.checked;enabled.checked=!desired;await operation({action:'enabled',enabled:desired},desired?'个人记忆使用已开启，仍按原有门控调用。':'个人记忆使用已关闭。');};
  refresh.onclick=()=>operation({action:'list'},'已读取后端最新记忆');
+ window.addEventListener('mindtrace:thread-changed',()=>{operation({action:'list'});});
  $('memory-kind').onchange=kindChange;$('memory-cancel').onclick=()=>{if(!busy)reset();};
  reset();renderLegacy();operation({action:'list'});
  return {list:()=>rows};
