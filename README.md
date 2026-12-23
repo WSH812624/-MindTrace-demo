@@ -34,6 +34,7 @@
 - [系统架构设计](docs/architecture.md)
 - [技术方案与详细部署](docs/technical-and-deployment.md)
 - [生态使用与第三方来源](docs/ecosystem-report.md)
+- [生态贡献说明（11 件 Hub 公开资产 + 9 个上游 PR / 6 个已合入）](docs/ecosystem-contributions.md)
 - [评委版部署与回滚](docs/评委版部署与回滚.md)
 - [第三方许可与署名边界](THIRD_PARTY/内容与许可证边界.md)
 - [生态 B 权限模块](portable/eco/README.md)
