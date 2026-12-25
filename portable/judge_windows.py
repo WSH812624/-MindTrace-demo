@@ -36,7 +36,8 @@ def main():
     prepared = (len(args) >= 3 and args[0] == "--prepared"
                 and len(set(extras)) == len(extras)
                 and set(extras) <= {"--smoke", "--warm-eco"})
-    if args and not prepared:
+    offline_smoke = args == ["--offline-smoke"]
+    if args and not prepared and not offline_smoke:
         raise RuntimeError("Invalid Windows launch arguments.")
     if sys.version_info[:2] != (3, 14):
         raise RuntimeError('Python 3.14 is required. See README.md.')
@@ -57,7 +58,8 @@ def main():
             msvcrt.locking(lock.fileno(), msvcrt.LK_NBLCK, 1)
         except OSError:
             raise RuntimeError('This copy already has a running demo. Use its browser window.') from None
-        return launch(node, args[2] if prepared else None, args[3:] if prepared else [])
+        flags = extras if prepared else ["--smoke"] if offline_smoke else []
+        return launch(node, args[2] if prepared else None, flags)
 
 def launch(node, prepared_eco, flags):
     env_dir = TOOLS / 'py314'

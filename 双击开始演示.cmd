@@ -16,15 +16,17 @@ python -I -B -c "import sys; assert sys.version_info[:2] == (3,14)" >nul 2>nul
 if errorlevel 1 goto missing
 set "PY=python"
 :direct
-"%PY%" -I -B "%BOOT%"
+"%PY%" -I -B "%BOOT%" %*
 goto result
 :launcher
-py -3.14 -I -B "%BOOT%"
+py -3.14 -I -B "%BOOT%" %*
 :result
 if not errorlevel 1 exit /b 0
+if /i "%~1"=="--offline-smoke" exit /b 1
 pause
 exit /b 1
 :missing
 echo Python 3.14 is required. See README.md.
+if /i "%~1"=="--offline-smoke" exit /b 1
 pause
 exit /b 1

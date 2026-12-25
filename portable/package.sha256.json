@@ -43,8 +43,8 @@
       "sha256": "c71d239df91726fc519c6eb72d318ec65820627232b2f796219e87dcf35d0ab4"
     },
     "README.md": {
-      "bytes": 3230,
-      "sha256": "db9b8f29caf9c560821de8da8f3a574110fc5cd25dba9463741e667e0d4c7586"
+      "bytes": 4816,
+      "sha256": "36fd835045f4694f108809df53f72beb10f8fc54250636a14e8f3bdb315dba61"
     },
     "THIRD_PARTY/PyYAML-6.0.3-LICENSE.txt": {
       "bytes": 1101,
@@ -73,6 +73,10 @@
     "docs/architecture.md": {
       "bytes": 3319,
       "sha256": "fa8edbc63a6fdabe6e349ff864ba94322e8a558da2b23ee1240f817cac24683f"
+    },
+    "docs/ecosystem-contributions.md": {
+      "bytes": 24865,
+      "sha256": "ab9baf431e2f27c2d2b1740e376c9c9482bde164ebef7a259147e84a991e5bbf"
     },
     "docs/ecosystem-report.md": {
       "bytes": 4905,
@@ -463,8 +467,8 @@
       "sha256": "31766c672a67ffc9b4c9cf7063bc24c77f0ed8d89d4b0a39c04cdd604b735d71"
     },
     "portable/judge_windows.py": {
-      "bytes": 6341,
-      "sha256": "2011aa8d90296e210be807a5561d01da93c9aa25356d7111a9774e9cd7428683"
+      "bytes": 6465,
+      "sha256": "7ecf76f146cfd8d2a56f00d33340799379732af71ba5e925560741fb409beac8"
     },
     "portable/launch.mjs": {
       "bytes": 10302,
@@ -915,8 +919,8 @@
       "sha256": "8e747abb83c2b7abb4290e742086e52171e798888e43a753c57cf90269c75956"
     },
     "双击开始演示.cmd": {
-      "bytes": 810,
-      "sha256": "0e8012e0ce98ca99a407ca6ce042c48c35807510fc3526a406171192a152fb24"
+      "bytes": 900,
+      "sha256": "c7eb0a021c310f2d589b31c8cb251aa5341752acda6c17db9d3ad94d481e5ff2"
     }
   }
 }
